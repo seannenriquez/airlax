@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\AdminCityController;
+use App\Http\Controllers\AdvisoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\SavedPlaceController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Air quality
@@ -86,4 +89,96 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/saved-places/{id}/force', [SavedPlaceController::class, 'forceDeleteSavedPlace'])
         ->where('id', '[0-9]+')
         ->name('saved-places.force-delete');
+});
+
+// Admin only
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::get('/admin/summary', [UserController::class, 'getAdminSummary'])
+        ->name('admin.summary');
+
+    // Advisories
+    Route::get('/advisories', [AdvisoryController::class, 'getAdvisories'])
+        ->name('advisories.index');
+
+    Route::get('/advisories/deleted', [AdvisoryController::class, 'getDeletedAdvisories'])
+        ->name('advisories.deleted');
+
+    Route::get('/advisories/{id}', [AdvisoryController::class, 'getAdvisory'])
+        ->where('id', '[0-9]+')
+        ->name('advisories.show');
+
+    Route::get('/advisories/{id}/history', [AdvisoryController::class, 'getAdvisoryHistory'])
+        ->where('id', '[0-9]+')
+        ->name('advisories.history');
+
+    Route::post('/advisories', [AdvisoryController::class, 'createAdvisory'])
+        ->name('advisories.store');
+
+    Route::put('/advisories/{id}', [AdvisoryController::class, 'updateAdvisory'])
+        ->where('id', '[0-9]+')
+        ->name('advisories.update');
+
+    Route::delete('/advisories/{id}', [AdvisoryController::class, 'destroyAdvisory'])
+        ->where('id', '[0-9]+')
+        ->name('advisories.destroy');
+
+    Route::patch('/advisories/{id}/restore', [AdvisoryController::class, 'restoreAdvisory'])
+        ->where('id', '[0-9]+')
+        ->name('advisories.restore');
+
+    Route::delete('/advisories/{id}/force', [AdvisoryController::class, 'forceDeleteAdvisory'])
+        ->where('id', '[0-9]+')
+        ->name('advisories.force-delete');
+
+    // Cities
+    Route::get('/admin/cities', [AdminCityController::class, 'getAdminCities'])
+        ->name('admin.cities.index');
+
+    Route::get('/admin/cities/deleted', [AdminCityController::class, 'getDeletedCities'])
+        ->name('admin.cities.deleted');
+
+    Route::post('/admin/cities', [AdminCityController::class, 'createCity'])
+        ->name('admin.cities.store');
+
+    Route::put('/admin/cities/{id}', [AdminCityController::class, 'updateCity'])
+        ->where('id', '[0-9]+')
+        ->name('admin.cities.update');
+
+    Route::delete('/admin/cities/{id}', [AdminCityController::class, 'destroyCity'])
+        ->where('id', '[0-9]+')
+        ->name('admin.cities.destroy');
+
+    Route::patch('/admin/cities/{id}/restore', [AdminCityController::class, 'restoreCity'])
+        ->where('id', '[0-9]+')
+        ->name('admin.cities.restore');
+
+    Route::delete('/admin/cities/{id}/force', [AdminCityController::class, 'forceDeleteCity'])
+        ->where('id', '[0-9]+')
+        ->name('admin.cities.force-delete');
+
+    // Users
+    Route::get('/users', [UserController::class, 'getUsers'])
+        ->name('users.index');
+
+    Route::get('/users/deleted', [UserController::class, 'getDeletedUsers'])
+        ->name('users.deleted');
+
+    Route::post('/users', [UserController::class, 'createUser'])
+        ->name('users.store');
+
+    Route::put('/users/{id}', [UserController::class, 'updateUser'])
+        ->where('id', '[0-9]+')
+        ->name('users.update');
+
+    Route::delete('/users/{id}', [UserController::class, 'destroyUser'])
+        ->where('id', '[0-9]+')
+        ->name('users.destroy');
+
+    Route::patch('/users/{id}/restore', [UserController::class, 'restoreUser'])
+        ->where('id', '[0-9]+')
+        ->name('users.restore');
+
+    Route::delete('/users/{id}/force', [UserController::class, 'forceDeleteUser'])
+        ->where('id', '[0-9]+')
+        ->name('users.force-delete');
 });

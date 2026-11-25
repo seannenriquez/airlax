@@ -6,7 +6,11 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import SavedPlacesPage from './pages/SavedPlacesPage.jsx';
-import ComingSoonPage from './pages/ComingSoonPage.jsx';
+import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
+import AdminAdvisoriesPage from './pages/AdminAdvisoriesPage.jsx';
+import AdminCitiesPage from './pages/AdminCitiesPage.jsx';
+import AdminUsersPage from './pages/AdminUsersPage.jsx';
+import AdminRoute from './components/AdminRoute.jsx';
 
 function App() {
     return (
@@ -18,7 +22,10 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/saved-places" element={<SavedPlacesPage />} />
-            <Route path="/admin/*" element={<ComingSoonPage title="Admin" />} />
+            <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
+            <Route path="/admin/advisories" element={<AdminRoute><AdminAdvisoriesPage /></AdminRoute>} />
+            <Route path="/admin/cities" element={<AdminRoute><AdminCitiesPage /></AdminRoute>} />
+            <Route path="/admin/users" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     );

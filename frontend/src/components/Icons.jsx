@@ -200,6 +200,38 @@ export function ChevronRightIcon({ size }) {
     );
 }
 
+export function MenuIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M4 6h16M4 12h16M4 18h16" />
+        </LineIcon>
+    );
+}
+
+export function LogoutIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
+        </LineIcon>
+    );
+}
+
+export function FilterIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M4 5h16l-6 7v6l-4 2v-8z" />
+        </LineIcon>
+    );
+}
+
+export function HistoryIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />
+        </LineIcon>
+    );
+}
+
 export function WeatherIcon({ weather, size }) {
     if (weather === 'sunny') {
         return <SunIcon size={size} />;

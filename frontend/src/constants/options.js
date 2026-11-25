@@ -7,6 +7,47 @@ export const HIGHEST_ALERT_ABOVE = 500;
 export const SHORTEST_PLACE_NAME = 2;
 export const LONGEST_PLACE_NAME = 60;
 
+export const ROLE_OPTIONS = [
+    {
+        value: 'admin',
+        label: 'Admin',
+    },
+    {
+        value: 'viewer',
+        label: 'Viewer',
+    },
+];
+
+export const ROLE_FILTER_OPTIONS = [
+    {
+        value: 'all',
+        label: 'All roles',
+    },
+    {
+        value: 'admin',
+        label: 'Admin',
+    },
+    {
+        value: 'viewer',
+        label: 'Viewer',
+    },
+];
+
+export const CITY_STATUS_FILTER_OPTIONS = [
+    {
+        value: 'all',
+        label: 'All cities',
+    },
+    {
+        value: 'active',
+        label: 'Active',
+    },
+    {
+        value: 'inactive',
+        label: 'Inactive',
+    },
+];
+
 export const MAP_LAYERS = [
     {
         value: 'aqi',

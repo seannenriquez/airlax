@@ -29,7 +29,7 @@ class AuthController extends Controller
 
     private const TOKEN_NAME = 'airlax-web';
 
-    private const PASSWORD_RULES = [
+    public const PASSWORD_RULES = [
         'required',
         'string',
         'min:8',
@@ -40,7 +40,7 @@ class AuthController extends Controller
         'confirmed',
     ];
 
-    private const PASSWORD_MESSAGES = [
+    public const PASSWORD_MESSAGES = [
         'password.required' => 'Enter a password.',
         'password.min' => 'Use at least 8 characters for the password.',
         'password.max' => 'Use 72 characters or fewer for the password.',

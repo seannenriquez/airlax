@@ -15,9 +15,9 @@ Stack: Laravel API with Sanctum, React (Vite) in frontend/src mounted by one Bla
 - Phase 1 done and committed: database, models, seeders, auth API. Seeded logins are in backend/.env.example comments.
 - Phase 2 done and committed: public API (GET /api/cities, /api/cities/{id}, /api/cities/{id}/forecast), Home (drawn map and advisory panel), Forecast, AQI guide, side menu and phone top bar, Blade email for codes (emails/verification-code), Blade 404 (errors/404). Page routes are listed one by one in backend/routes/web.php; any other address gets the Blade 404.
 - Phase 3 done and committed: Saved places API (/api/saved-places with search, city-ids, deleted, restore, force) limited to the logged-in user's own places; Log in, Create account with code step, Forgot password (email, code, new password); Save place popup and "Saved" state on Home and Forecast; Saved places page with View/Edit popup, delete confirm, Recently deleted, fixed pagination that follows the side menu.
-- Admin pages still show a placeholder until phase 4.
+- Phase 4 done and committed: `admin` middleware (403 for viewers); admin API for advisories (with history in advisory_changes via recordChange), cities (/api/admin/cities) and users, each with deleted, restore and force; /api/admin/summary. Admin pages: Dashboard, Cities, Advisories, Users with a 232/64 px collapsible sidebar, phone top bar and icon row, shared AdminToolbar, AdminRecords and RecordPopup, Add user popup, History popup. AdminRoute keeps viewers and logged-out people out.
 - Sample readings and forecasts are relative to when the seeder ran: run `php artisan migrate:fresh --seed` before a demo.
-- Next: phase 4, admin Advisories (with history), Cities, Users, each with Recently deleted.
+- Next: phase 5, Google Air Quality API and the Google Maps heatmap. Start with ONE test call for Manila and show the response.
 
 # 2. Coding guidelines
 
