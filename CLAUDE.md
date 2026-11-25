@@ -12,9 +12,11 @@ Stack: Laravel API with Sanctum, React (Vite) in frontend/src mounted by one Bla
 - Run in two terminals: `php artisan serve` in backend/, `npm run dev` in frontend/. Open http://localhost:8000.
 
 ## Status
-- Phase 1 done: database, models, seeders, auth API (tested with curl). Seeded logins are in backend/.env.example comments.
-- Frontend is set up (Vite, React, Tailwind tokens, ESLint, Axios client) with a placeholder page only.
-- Next: phase 2, public pages (Home, Forecast, AQI guide). Nothing is committed yet; ask before the first commit.
+- Phase 1 done and committed: database, models, seeders, auth API. Seeded logins are in backend/.env.example comments.
+- Phase 2 built, not committed yet: public API (GET /api/cities, /api/cities/{id}, /api/cities/{id}/forecast), Home (drawn map and advisory panel), Forecast, AQI guide, side menu and phone top bar, Blade email for codes (emails/verification-code), Blade 404 (errors/404). Page routes are listed one by one in backend/routes/web.php; any other address gets the Blade 404.
+- Login, Register, Forgot password, Saved places and Admin show a placeholder page until phases 3 and 4. The Save place button links to Log in (or to Saved places when logged in) until the popup is built in phase 3.
+- Sample readings and forecasts are relative to when the seeder ran: run `php artisan migrate:fresh --seed` before a demo.
+- Next: phase 3, accounts UI and Saved places with Recently deleted.
 
 # 2. Coding guidelines
 

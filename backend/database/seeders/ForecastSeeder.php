@@ -37,7 +37,7 @@ class ForecastSeeder extends Seeder
         foreach ($cities as $city) {
             $baseAqi = SampleWeather::baseAqiFor($city->name);
 
-            for ($hoursAhead = 1; $hoursAhead <= $totalHours; $hoursAhead++) {
+            for ($hoursAhead = 0; $hoursAhead < $totalHours; $hoursAhead++) {
                 $forecastFor = $currentHour->copy()->addHours($hoursAhead);
                 $hourOfDay = $forecastFor->hour;
                 $dayNumber = intdiv($hoursAhead, self::HOURS_PER_DAY);

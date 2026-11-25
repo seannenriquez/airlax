@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\VerificationCodeMail;
 use App\Models\User;
 use App\Models\VerificationCode;
 use Illuminate\Http\JsonResponse;
@@ -481,18 +482,7 @@ class AuthController extends Controller
             'expires_at' => now()->addMinutes(self::CODE_LIFETIME_MINUTES),
         ]);
 
-        $subject = 'Your Airlax code';
-
-        if ($purpose === VerificationCode::PURPOSE_RESET_PASSWORD) {
-            $subject = 'Your Airlax password reset code';
-        }
-
-        $body = 'Your Airlax code is ' . $code . '. It expires in ' . self::CODE_LIFETIME_MINUTES . ' minutes.';
-
-        Mail::raw($body, function ($message) use ($email, $subject) {
-            $message->to($email);
-            $message->subject($subject);
-        });
+        Mail::to($email)->send(new VerificationCodeMail($code, $purpose, self::CODE_LIFETIME_MINUTES));
     }
 
     // Check a code, returns the problem or null

@@ -1,7 +1,20 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CityController;
 use Illuminate\Support\Facades\Route;
+
+// Air quality
+Route::get('/cities', [CityController::class, 'getCities'])
+    ->name('cities.index');
+
+Route::get('/cities/{id}', [CityController::class, 'getCity'])
+    ->where('id', '[0-9]+')
+    ->name('cities.show');
+
+Route::get('/cities/{id}/forecast', [CityController::class, 'getCityForecast'])
+    ->where('id', '[0-9]+')
+    ->name('cities.forecast');
 
 // Accounts
 Route::post('/register', [AuthController::class, 'register'])

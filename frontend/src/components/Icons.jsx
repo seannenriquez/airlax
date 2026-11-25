@@ -1,0 +1,168 @@
+const DEFAULT_ICON_SIZE = 20;
+const STROKE_WIDTH = 2;
+
+function LineIcon({ size, children, fill }) {
+    return (
+        <svg
+            width={size || DEFAULT_ICON_SIZE}
+            height={size || DEFAULT_ICON_SIZE}
+            viewBox="0 0 24 24"
+            fill={fill || 'none'}
+            stroke="currentColor"
+            strokeWidth={STROKE_WIDTH}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0"
+        >
+            {children}
+        </svg>
+    );
+}
+
+export function WindIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3" />
+        </LineIcon>
+    );
+}
+
+export function MapIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />
+        </LineIcon>
+    );
+}
+
+export function CloudIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" />
+        </LineIcon>
+    );
+}
+
+export function GuideIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5" />
+        </LineIcon>
+    );
+}
+
+export function PinIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" />
+        </LineIcon>
+    );
+}
+
+export function AlertIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M12 3 2 20h20zM12 10v4M12 17h.01" />
+        </LineIcon>
+    );
+}
+
+export function CityIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M3 21h18M5 21V8l6-4v17M11 21V10h8v11M8 9v.01M8 13v.01M8 17v.01M15 14v.01M15 17v.01" />
+        </LineIcon>
+    );
+}
+
+export function UsersIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 7" />
+        </LineIcon>
+    );
+}
+
+export function BookmarkIcon({ size, filled }) {
+    return (
+        <LineIcon size={size} fill={filled ? 'currentColor' : 'none'}>
+            <path d="M6 3h12v18l-6-4-6 4z" />
+        </LineIcon>
+    );
+}
+
+export function SearchIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+        </LineIcon>
+    );
+}
+
+export function InfoIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8h.01" />
+        </LineIcon>
+    );
+}
+
+export function PlusIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M12 5v14M5 12h14" />
+        </LineIcon>
+    );
+}
+
+export function MinusIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M5 12h14" />
+        </LineIcon>
+    );
+}
+
+export function SunIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+        </LineIcon>
+    );
+}
+
+export function RainIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M7 15a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3" />
+        </LineIcon>
+    );
+}
+
+export function MoonIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+        </LineIcon>
+    );
+}
+
+export function WeatherIcon({ weather, size }) {
+    if (weather === 'sunny') {
+        return <SunIcon size={size} />;
+    }
+
+    if (weather === 'rain') {
+        return <RainIcon size={size} />;
+    }
+
+    if (weather === 'clear_night') {
+        return <MoonIcon size={size} />;
+    }
+
+    return <CloudIcon size={size} />;
+}

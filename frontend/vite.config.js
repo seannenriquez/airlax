@@ -6,7 +6,10 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['src/main.jsx'],
+            input: [
+                'src/main.jsx',
+                'src/styles/main.css',
+            ],
             publicDirectory: '../backend/public',
             buildDirectory: 'build',
             refresh: ['../backend/resources/views/**'],
