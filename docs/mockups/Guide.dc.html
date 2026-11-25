@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airlax AQI guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#09090b}a:hover{color:#52525b}
+button,select,input,textarea{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+th{font-weight:500;color:#71717a;font-size:12px;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e4e7;white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #f4f4f5;font-size:14px;vertical-align:top}
+.fade{animation:fd .16s ease-out}@keyframes fd{from{opacity:0}to{opacity:1}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 760px; display: flex; flex-wrap: wrap; background: #ffffff; color: #09090b; font-family: Inter, system-ui, sans-serif">
+<nav style="flex: 0 0 auto; width: {{railW}}; transition: width .2s ease; background: #ffffff; border-right: 1px solid #e4e4e7; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; box-sizing: border-box; overflow: hidden">
+<button onClick="{{toggleRail}}" aria-label="Open or close menu" style="display: flex; align-items: center; gap: 12px; height: 48px; padding: 0; border: 0; background: transparent; color: #09090b; font-size: 18px; font-weight: 600; margin-bottom: 12px"><span style="width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #09090b; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"/></svg></span><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Airlax</span></sc-if></button>
+<a href="V4.dc.html" aria-label="Map" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: transparent; color: #3f3f46; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Map</span></sc-if></a>
+<a href="Forecast.dc.html" aria-label="Forecast" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: transparent; color: #3f3f46; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Forecast</span></sc-if></a>
+<a href="Guide.dc.html" aria-label="AQI guide" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>AQI guide</span></sc-if></a>
+<a href="SavedPlaces.dc.html" aria-label="Saved places" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: transparent; color: #3f3f46; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Saved places</span></sc-if></a>
+<div style="flex: 1"></div>
+<a href="Login.dc.html" aria-label="Log in" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px; color: #71717a; font-size: 14px; text-decoration: none; white-space: nowrap"><span style="width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; background: #d4d4d8"></span><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Log in</span></sc-if></a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">AQI guide</h1>
+
+</div>
+
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px">
+<div style="height: 14px; border-radius: 4px; background: linear-gradient(90deg, #2563eb, #ca8a04)"></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 8px; font-size: 12px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div><div style="font-weight: 500">{{r.cat}}</div><div style="color: #71717a; font-variant-numeric: tabular-nums">{{r.range}}</div></div></sc-for>
+</div>
+</div>
+
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse">
+<thead><tr><th style="padding-left: 20px; width: 90px">AQI</th><th style="width: 230px">Level</th><th>What it means</th><th style="width: 260px">Mask</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><tr>
+<td style="padding-left: 20px; font-variant-numeric: tabular-nums; color: #71717a">{{r.range}}</td>
+<td><span style="display: inline-block; padding: 2px 8px; border-radius: 4px; background: #f4f4f5; font-size: 12px; font-weight: 500">{{r.cat}}</span></td>
+<td style="line-height: 1.45">{{r.means}}</td>
+<td style="font-weight: {{r.maskW}}">{{r.mask}}</td>
+</tr></sc-for>
+</tbody>
+</table>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: false }; }
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    return {
+      open: st.open, railW: st.open ? '200px' : '72px', toggleRail: () => set({ open: !st.open }),
+      rows: [
+        { range: '0–50', cat: 'Good', means: 'Air is clean and poses little or no risk.', mask: 'Not needed' },
+        { range: '51–100', cat: 'Moderate', means: 'Fine for most people. Very sensitive people may feel it.', mask: 'Optional, on busy roads' },
+        { range: '101–150', cat: 'Unhealthy for sensitive groups', means: 'Sensitive groups may feel effects. Most people are fine.', mask: 'Wear an N95 or KN95' },
+        { range: '151–200', cat: 'Unhealthy', means: 'Everyone may start to feel effects.', mask: 'Wear an N95 or KN95' },
+        { range: '201–300', cat: 'Very unhealthy', means: 'Higher health risk for everyone.', mask: 'Wear an N95 and stay indoors' },
+        { range: '301+', cat: 'Hazardous', means: 'Emergency conditions for everyone.', mask: 'Wear an N95 and stay indoors' }
+      ].map((r) => Object.assign(r, { maskW: r.mask === 'Not needed' || r.mask.indexOf('Optional') === 0 ? '400' : '600' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

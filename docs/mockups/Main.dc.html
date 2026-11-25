@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airlax Advisories</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#09090b;background:#fafafa}
+a{color:#09090b}a:hover{color:#000}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+.fade{animation:fd .16s ease-out}@keyframes fd{from{opacity:0}to{opacity:1}}
+.side{transition:width .2s ease}
+th{font-weight:500;color:#71717a;font-size:12px;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e4e7;white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #f4f4f5;font-size:14px;white-space:nowrap}
+</style>
+</helmet>
+<div style="position: relative; min-height: 820px; display: flex; flex-wrap: wrap; background: #fafafa">
+
+<aside class="side" style="width: {{sideW}}; flex: 0 0 auto; background: #ffffff; border-right: 1px solid #e4e4e7; display: flex; flex-direction: column; padding: 16px 12px; box-sizing: border-box; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 6px; margin-bottom: 12px">
+<sc-if value="{{showLabels}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 600; font-size: 17px">Airlax</span></sc-if>
+<button onClick="{{toggleSide}}" aria-label="Collapse sidebar" style="width: 32px; height: 32px; border: 1px solid #e4e4e7; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<a href="#" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; background: {{n.bg}}; color: {{n.fg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{n.icon}}"/></svg><sc-if value="{{showLabels}}" hint-placeholder-val="{{ true }}"><span>{{n.label}}</span></sc-if></a>
+</sc-for>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-top: 1px solid #f4f4f5">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: #d4d4d8; flex: 0 0 auto"></div>
+<sc-if value="{{showLabels}}" hint-placeholder-val="{{ true }}"><div style="font-size: 13px; line-height: 1.3"><div style="font-weight: 500">Luna, Edgar</div><div style="color: #71717a">Admin</div></div></sc-if>
+</div>
+<button onClick="{{askLogout}}" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: #71717a; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><sc-if value="{{showLabels}}" hint-placeholder-val="{{ true }}"><span>Log out</span></sc-if></button>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 88px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 600">Advisories</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<label style="position: relative; flex: 1 1 240px; max-width: 320px"><span style="position: absolute; left: -9999px">Search</span><input placeholder="Search advisories" style="width: 100%; box-sizing: border-box; height: 38px; padding: 0 12px 0 34px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff"><svg style="position: absolute; left: 11px; top: 11px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></label>
+<label><span style="position: absolute; left: -9999px">Audience</span><select style="height: 38px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff"><option>All audiences</option><option>Commuters</option><option>Students</option><option>PWD</option></select></label>
+<button style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font-size: 14px">Deleted ({{deleted}})</button>
+<div style="flex: 1"></div>
+<button style="height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; font-weight: 500">+ Add advisory</button>
+</div>
+
+<div style="background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse">
+<thead><tr><th>Advisory</th><th>AQI range</th><th>Audience</th><th>Created</th><th>Updated</th><th>Last change</th><th style="text-align: right">Actions</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<tr>
+<td style="font-weight: 500">{{r.title}}</td>
+<td style="font-variant-numeric: tabular-nums">{{r.aqi}}</td>
+<td><span style="display: inline-block; padding: 2px 8px; border-radius: 4px; background: #f4f4f5; font-size: 12px; color: #3f3f46">{{r.aud}}</span></td>
+<td style="color: #71717a">{{r.created}}</td>
+<td style="color: #71717a">{{r.updated}}</td>
+<td style="color: #71717a">{{r.by}}</td>
+<td style="text-align: right"><div style="display: inline-flex; gap: 6px">
+<button onClick="{{r.open}}" style="height: 30px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 6px; background: #fff; font-size: 13px">View</button>
+<button onClick="{{r.hist}}" aria-label="History" style="width: 30px; height: 30px; border: 1px solid #e4e4e7; border-radius: 6px; background: #fff; display: inline-flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg></button>
+<button onClick="{{r.del}}" aria-label="Delete" style="width: 30px; height: 30px; border: 0; border-radius: 6px; background: #18181b; display: inline-flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</main>
+<nav aria-label="Pagination" style="position: fixed; z-index: 4; left: {{sideW}}; right: 0; bottom: 0; height: 56px; background: #ffffff; border-top: 1px solid #e4e4e7; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 32px; box-sizing: border-box; transition: left .2s ease">
+<span style="font-size: 13px; color: #3f3f46">Showing 1–{{count}} of 24 advisories</span>
+<div style="display: flex; align-items: center; gap: 6px"><button disabled style="height: 34px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #a1a1aa; font-size: 13px">Previous</button><span style="font-size: 13px; padding: 0 8px">Page 1 of 4</span><button style="height: 34px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #09090b; font-size: 13px">Next</button></div>
+</nav>
+
+<sc-if value="{{hasModal}}" hint-placeholder-val="{{ false }}">
+<div class="fade" onClick="{{close}}" style="position: absolute; inset: 0; z-index: 10; background: rgba(20,20,20,0.35); display: flex; align-items: flex-start; justify-content: center; padding-top: 72px">
+<div onClick="{{stop}}" style="width: 460px; max-width: calc(100% - 32px); background: #fff; border-radius: 10px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 600">{{formTitle}}</h2><span style="padding: 2px 8px; border-radius: 4px; background: #f4f4f5; font-size: 12px">{{modeLabel}}</span></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Title<input value="{{draft.title}}" onChange="{{setTitle}}" readOnly="{{locked}}" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: {{fieldBg}}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">AQI range<input value="{{draft.aqi}}" onChange="{{setAqi}}" readOnly="{{locked}}" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: {{fieldBg}}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Audience<select value="{{draft.aud}}" onChange="{{setAud}}" disabled="{{locked}}" style="height: 38px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; background: {{fieldBg}}; color: #09090b"><option>All</option><option>Commuters</option><option>Students</option><option>PWD</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Advice<textarea onChange="{{setText}}" readOnly="{{locked}}" value="{{draft.text}}" rows="3" style="padding: 10px 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: {{fieldBg}}; resize: vertical"></textarea></label>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 12px; color: #71717a"><span>Created {{draft.created}}</span><span>Updated {{draft.updated}} by {{draft.by}}</span></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<sc-if value="{{locked}}" hint-placeholder-val="{{ true }}"><button onClick="{{close}}" style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font-size: 14px">Close</button><button onClick="{{edit}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; font-weight: 500">Edit</button></sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}"><button onClick="{{cancel}}" style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font-size: 14px">Cancel</button><button onClick="{{save}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; font-weight: 500">Save changes</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isSuccess}}" hint-placeholder-val="{{ false }}">
+<div style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #09090b; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Advisory updated successfully.</h2>
+<div style="font-size: 13px; color: #71717a">What changed</div>
+<div style="border: 1px solid #e4e4e7; border-radius: 8px">
+<sc-for list="{{changes}}" as="c" hint-placeholder-count="2"><div style="padding: 10px 12px; border-bottom: 1px solid #f4f4f5; font-size: 13px"><div style="font-weight: 500">{{c.field}}</div><div style="color: #71717a">{{c.from}} → {{c.to}}</div></div></sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end"><button onClick="{{close}}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; font-weight: 500">Done</button></div>
+</sc-if>
+
+<sc-if value="{{isHistory}}" hint-placeholder-val="{{ false }}">
+<div><h2 style="margin: 0; font-size: 17px; font-weight: 600">History</h2><div style="margin-top: 2px; font-size: 13px; color: #71717a">{{draft.title}}</div></div>
+<div style="border: 1px solid #e4e4e7; border-radius: 8px">
+<sc-for list="{{history}}" as="h" hint-placeholder-count="3"><div style="padding: 10px 12px; border-bottom: 1px solid #f4f4f5; font-size: 13px; display: flex; gap: 12px"><span style="color: #71717a; width: 130px; flex: 0 0 auto">{{h.when}}</span><span><b style="font-weight: 500">{{h.who}}</b> {{h.what}}</span></div></sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end"><button onClick="{{close}}" style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font-size: 14px">Close</button></div>
+</sc-if>
+
+<sc-if value="{{isConfirm}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">{{confirmTitle}}</h2>
+<p style="margin: 0; font-size: 14px; color: #71717a; line-height: 1.5">{{confirmText}}</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button onClick="{{close}}" style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font-size: 14px">Cancel</button><button onClick="{{confirm}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: {{confirmBg}}; color: #fff; font-size: 14px; font-weight: 500">{{confirmLabel}}</button></div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const H = (w, who, what) => ({ when: w, who: who, what: what });
+    this.state = { collapsed: false, modal: null, row: -1, draft: {}, changes: [], deleted: 2, rows: [
+      { title: 'Normal outdoor activity', aqi: '0–50', aud: 'All', text: 'Air is clean. No precautions needed.', created: 'Nov 3, 2026', updated: 'Nov 20, 2026 08:14', by: 'Bernal, J.', h: [H('Nov 20, 08:14', 'Bernal, J.', 'edited advice text'), H('Nov 3, 10:02', 'Bernal, J.', 'created')] },
+      { title: 'Sensitive groups take care', aqi: '51–100', aud: 'PWD', text: 'Keep an inhaler nearby; limit long exposure near main roads.', created: 'Nov 3, 2026', updated: 'Nov 22, 2026 14:40', by: 'Villaseñor, J.', h: [H('Nov 22, 14:40', 'Villaseñor, J.', 'changed audience All → PWD'), H('Nov 3, 10:05', 'Bernal, J.', 'created')] },
+      { title: 'Limit outdoor exercise', aqi: '101–150', aud: 'Students', text: 'Move PE classes indoors; take short breaks outside only.', created: 'Nov 5, 2026', updated: 'Nov 24, 2026 09:12', by: 'Luna, E.', h: [H('Nov 24, 09:12', 'Luna, E.', 'changed AQI range 100–150 → 101–150'), H('Nov 5, 13:20', 'Enriquez, S.', 'created')] },
+      { title: 'Wear a mask on your commute', aqi: '151–200', aud: 'Commuters', text: 'Use an N95 or KN95 mask on jeepneys, buses and while walking.', created: 'Nov 5, 2026', updated: 'Nov 23, 2026 17:05', by: 'Enriquez, S.', h: [H('Nov 23, 17:05', 'Enriquez, S.', 'edited title'), H('Nov 5, 13:22', 'Enriquez, S.', 'created')] },
+      { title: 'Stay indoors, close windows', aqi: '201–300', aud: 'PWD', text: 'Stay indoors and keep windows shut; run an air purifier if available.', created: 'Nov 6, 2026', updated: 'Nov 21, 2026 11:30', by: 'Luna, E.', h: [H('Nov 21, 11:30', 'Luna, E.', 'edited advice text'), H('Nov 6, 09:00', 'Luna, E.', 'created')] },
+      { title: 'Avoid all outdoor activity', aqi: '301+', aud: 'All', text: 'Hazardous air. Postpone travel and outdoor work.', created: 'Nov 6, 2026', updated: 'Nov 6, 2026 09:04', by: 'Luna, E.', h: [H('Nov 6, 09:04', 'Luna, E.', 'created')] }
+    ] };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const field = (k) => (e) => set({ draft: Object.assign({}, s.draft, { [k]: e.target.value }) });
+    const P = 'M3 12l9-8 9 8M5 10v10h14V10';
+    const nav = [
+      { label: 'Dashboard', icon: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z' },
+      { label: 'Stations', icon: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 10h.01' },
+      { label: 'Advisories', icon: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', active: true },
+      { label: 'Users', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M19 15c2 1 3 3 3 6' }
+    ].map((n) => Object.assign(n, { bg: n.active ? '#18181b' : 'transparent', fg: n.active ? '#ffffff' : '#3f3f46' }));
+    const rows = s.rows.map((r, i) => Object.assign({}, r, {
+      open: () => set({ modal: 'view', row: i, draft: Object.assign({}, r) }),
+      hist: () => set({ modal: 'history', row: i, draft: Object.assign({}, r) }),
+      del: () => set({ modal: 'delete', row: i, draft: Object.assign({}, r) })
+    }));
+    const m = s.modal, labels = { title: 'Title', aqi: 'AQI range', aud: 'Audience', text: 'Advice' };
+    const save = () => {
+      const old = s.rows[s.row], ch = [];
+      Object.keys(labels).forEach((k) => { if (old[k] !== s.draft[k]) ch.push({ field: labels[k], from: old[k], to: s.draft[k] }); });
+      if (!ch.length) ch.push({ field: 'No fields changed', from: '—', to: '—' });
+      const nr = Object.assign({}, s.draft, { updated: 'Nov 25, 2026 15:06', by: 'Luna, E.', h: [{ when: 'Nov 25, 15:06', who: 'Luna, E.', what: 'edited ' + ch.map((c) => c.field.toLowerCase()).join(', ') }].concat(old.h) });
+      set({ modal: 'success', changes: ch, rows: s.rows.map((r, i) => (i === s.row ? nr : r)) });
+    };
+    const isDel = m === 'delete';
+    return {
+      nav: nav, rows: rows, count: rows.length, deleted: s.deleted,
+      sideW: s.collapsed ? '64px' : '232px', showLabels: !s.collapsed,
+      toggleSide: () => set({ collapsed: !s.collapsed }),
+      hasModal: !!m, isForm: m === 'view' || m === 'edit', isSuccess: m === 'success', isHistory: m === 'history', isConfirm: isDel || m === 'logout',
+      locked: m === 'view', editing: m === 'edit', fieldBg: m === 'edit' ? '#ffffff' : '#fafafa',
+      formTitle: m === 'edit' ? 'Edit advisory' : 'Advisory details', modeLabel: m === 'edit' ? 'Editing' : 'View only',
+      draft: s.draft, changes: s.changes, history: s.draft.h || [],
+      setTitle: field('title'), setAqi: field('aqi'), setAud: field('aud'), setText: field('text'),
+      edit: () => set({ modal: 'edit' }),
+      cancel: () => set({ modal: 'view', draft: Object.assign({}, s.rows[s.row]) }),
+      save: save,
+      close: () => set({ modal: null }), stop: (e) => e.stopPropagation(),
+      askLogout: () => set({ modal: 'logout' }),
+      confirmTitle: isDel ? 'Delete this advisory?' : 'Log out of Airlax?',
+      confirmText: isDel ? '“' + (s.draft.title || '') + '” moves to Deleted. You can restore it from there.' : 'You will need to sign in again to manage stations and advisories.',
+      confirmLabel: isDel ? 'Delete' : 'Log out', confirmBg: isDel ? '#18181b' : '#71717a',
+      confirm: () => (isDel ? set({ modal: null, deleted: s.deleted + 1, rows: s.rows.filter((r, i) => i !== s.row) }) : set({ modal: null }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airlax add user</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#09090b}
+a{color:#09090b}a:hover{color:#000}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:14px}
+.fade{animation:fd .16s ease-out}@keyframes fd{from{opacity:0}to{opacity:1}}
+</style>
+</helmet>
+<div style="width: 520px; height: 800px; background: rgba(20,20,20,0.35); display: flex; align-items: flex-start; justify-content: center; padding-top: 32px; box-sizing: border-box">
+<div class="fade" style="width: 440px; background: #fff; border-radius: 10px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Add user</h2>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Full name<input value="{{name}}" onChange="{{setName}}" placeholder="Surname, First name" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Email<input type="email" value="{{email}}" onChange="{{setEmail}}" placeholder="name@school.edu.ph" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Role<select value="{{role}}" onChange="{{setRole}}" style="height: 38px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff"><option>Admin</option><option>Editor</option><option>Viewer</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Password
+<div style="position: relative"><input type="{{pwType}}" value="{{pw}}" onChange="{{setPw}}" style="width: 100%; box-sizing: border-box; height: 38px; padding: 0 44px 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"><button type="button" onClick="{{toggleEye}}" aria-label="{{eyeLabel}}" style="position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; border: 0; background: transparent; border-radius: 6px; display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><sc-if value="{{shown}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18"/></sc-if></svg></button></div>
+</label>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #fafafa; border-radius: 8px">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{r.fg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="{{r.icon}}"/></svg>{{r.label}}</div></sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Confirm password<input type="{{pwType}}" value="{{pw2}}" onChange="{{setPw2}}" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font-size: 14px">Cancel</button>
+<button onClick="{{create}}" disabled="{{blocked}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: {{btnBg}}; color: #fff; font-size: 14px; font-weight: 500">Create user</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #09090b; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">User created successfully.</h2>
+<div style="font-size: 13px; color: #71717a">What was saved</div>
+<div style="border: 1px solid #e4e4e7; border-radius: 8px">
+<sc-for list="{{saved}}" as="c" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #f4f4f5; font-size: 13px"><span style="color: #71717a">{{c.k}}</span><span style="font-weight: 500">{{c.v}}</span></div></sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end"><button onClick="{{reset}}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; font-weight: 500">Done</button></div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":520,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { name: 'Villaseñor, Joyce Anne', email: 'jvillasenor@school.edu.ph', role: 'Editor', pw: 'Airlax20', pw2: '', shown: false, done: false };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const f = (k) => (e) => set({ [k]: e.target.value });
+    const checks = [
+      ['At least 8 characters', s.pw.length >= 8],
+      ['One uppercase letter', /[A-Z]/.test(s.pw)],
+      ['One number', /[0-9]/.test(s.pw)],
+      ['One symbol (!@#$…)', /[^A-Za-z0-9]/.test(s.pw)],
+      ['Passwords match', s.pw.length > 0 && s.pw === s.pw2]
+    ];
+    const ok = checks.every((c) => c[1]);
+    return {
+      name: s.name, email: s.email, role: s.role, pw: s.pw, pw2: s.pw2, shown: s.shown,
+      setName: f('name'), setEmail: f('email'), setRole: f('role'), setPw: f('pw'), setPw2: f('pw2'),
+      pwType: s.shown ? 'text' : 'password', eyeLabel: s.shown ? 'Hide password' : 'Show password',
+      toggleEye: () => set({ shown: !s.shown }),
+      rules: checks.map((c) => ({ label: c[0], fg: c[1] ? '#09090b' : '#71717a', icon: c[1] ? 'M5 12l5 5 9-10' : 'M6 12h12' })),
+      blocked: !ok, btnBg: ok ? '#18181b' : '#a1a1aa',
+      create: () => ok && set({ done: true }),
+      isForm: !s.done, isDone: s.done,
+      saved: [{ k: 'Name', v: s.name }, { k: 'Email', v: s.email }, { k: 'Role', v: s.role }, { k: 'Created', v: 'Nov 25, 2026 15:10' }],
+      reset: () => set({ done: false, pw: '', pw2: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

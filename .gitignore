@@ -1,0 +1,9 @@
+.env
+node_modules
+/frontend/dist
+/backend/public/build
+/backend/public/hot
+/backend/vendor
+/backend/database/*.sqlite
+.DS_Store
+Thumbs.db

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airlax V4 Light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#09090b}a:hover{color:#52525b}
+button,select{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; min-height: 960px; display: flex; flex-wrap: wrap; background: #ffffff; color: #09090b; font-family: Inter, system-ui, sans-serif">
+
+<section style="position: relative; flex: 999 1 600px; min-width: 0; min-height: 960px; overflow: hidden; background: #fafafa">
+<div style="position: absolute; top: 24px; bottom: 24px; left: 50%; transform: translateX(-50%); aspect-ratio: 460 / 640; max-width: calc(100% - 120px); margin-left: 36px; border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; background: #ffffff">
+<div style="position: absolute; inset: 0; background: #ffffff; transform: scale({{zoom}}); transform-origin: {{origin}}; transition: transform .25s ease">
+<svg viewBox="0 0 460 640" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Map of Metro Manila with readings per city">
+<path d="{{water}}" fill="#eef0f3"></path>
+<path d="{{lake}}" fill="#eef0f3"></path>
+<path d="{{coast}}" fill="none" stroke="#a1a1aa" stroke-width="1"></path>
+<path d="{{lakeEdge}}" fill="none" stroke="#a1a1aa" stroke-width="1"></path>
+<path d="{{river}}" fill="none" stroke="#dfe3e8" stroke-width="3" stroke-linecap="round"></path>
+<path d="{{dotsCool}}" fill="none" stroke="#d4d4d8" stroke-width="1.6" stroke-linecap="round"></path>
+<path d="{{dotsWarm}}" fill="none" stroke="#b4b4bb" stroke-width="1.8" stroke-linecap="round"></path>
+<text x="40" y="330" fill="#71717a" font-size="10" font-family="Inter, sans-serif" letter-spacing="2">MANILA BAY</text>
+<text x="330" y="560" fill="#71717a" font-size="10" font-family="Inter, sans-serif" letter-spacing="2">LAGUNA DE BAY</text>
+</svg>
+<sc-for list="{{cities}}" as="c" hint-placeholder-count="14">
+<button onClick="{{c.pick}}" aria-label="{{c.name}} {{c.label}}" style="position: absolute; left: {{c.left}}; top: {{c.top}}; transform: translate(-50%, -50%); width: {{c.size}}; height: {{c.size}}; border-radius: 50%; border: 1px solid {{c.ring}}; background: {{c.bg}}; color: {{c.fg}}; font-size: {{c.font}}; font-weight: 500; display: flex; align-items: center; justify-content: center; padding: 0; font-variant-numeric: tabular-nums">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<nav style="position: absolute; top: 0; left: 0; bottom: 0; width: {{railW}}; transition: width .2s ease; background: #ffffff; border-right: 1px solid #e4e4e7; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; box-sizing: border-box; overflow: hidden">
+<button onClick="{{toggleRail}}" aria-label="Open or close menu" style="display: flex; align-items: center; gap: 12px; height: 48px; padding: 0; border: 0; background: transparent; color: #09090b; font-size: 18px; font-weight: 600; margin-bottom: 12px"><span style="width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #09090b; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"></path></svg></span><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Airlax</span></sc-if></button>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<a href="{{n.href}}" aria-label="{{n.label}}" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: {{n.bg}}; color: {{n.fg}}; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="{{n.icon}}"></path></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>{{n.label}}</span></sc-if></a>
+</sc-for>
+<div style="flex: 1"></div>
+<a href="Login.dc.html" aria-label="Log in" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px; color: #71717a; font-size: 14px; text-decoration: none; white-space: nowrap"><span style="width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; background: #d4d4d8"></span><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Log in</span></sc-if></a>
+</nav>
+<div style="position: absolute; z-index: 6; top: 20px; left: 96px; right: 24px; max-width: 340px">
+<div style="position: relative; width: 100%; max-width: 320px">
+<label><span style="position: absolute; left: -9999px">Search a city</span><input value="{{q}}" onChange="{{setQ}}" placeholder="Search a city" style="width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px 0 36px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #09090b; font-size: 14px"></label>
+<svg style="position: absolute; left: 12px; top: 12px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 6; top: 46px; left: 0; right: 0; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 4px; box-sizing: border-box">
+<sc-for list="{{results}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; height: 38px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #09090b; font-size: 14px; text-align: left"><span>{{r.name}}</span><span style="font-size: 12px; color: #71717a">AQI {{r.aqi}}</span></button></sc-for>
+<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px; font-size: 13px; color: #71717a">No city matches “{{q}}”</div></sc-if>
+</div></sc-if>
+</div>
+</div>
+
+<div style="position: absolute; left: 96px; right: 24px; bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 3px">
+<sc-for list="{{layers}}" as="l" hint-placeholder-count="3"><button onClick="{{l.pick}}" style="height: 34px; padding: 0 14px; border: 0; border-radius: 7px; background: {{l.bg}}; color: {{l.fg}}; font-size: 13px; font-weight: 500">{{l.label}}</button></sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: #71717a; font-variant-numeric: tabular-nums">
+<span style="display: inline-flex; gap: 14px"><span>Lat {{city.lat}}</span><span>Lon {{city.lon}}</span></span>
+<div style="display: flex; gap: 6px">
+<button onClick="{{zoomIn}}" aria-label="Zoom in" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #e4e4e7; background: #ffffff; color: #09090b; font-size: 18px">+</button>
+<button onClick="{{zoomOut}}" aria-label="Zoom out" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #e4e4e7; background: #ffffff; color: #09090b; font-size: 18px">−</button>
+</div>
+</div>
+</div>
+</section>
+
+<aside style="flex: 1 1 360px; max-width: 440px; background: #ffffff; border-left: 1px solid #e4e4e7; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 22px; font-weight: 600">Weather Air Advisory</h1>
+<div style="margin-top: 4px; font-size: 13px; color: #71717a">Updated 16:05 25/11/2026</div>
+<div style="display: flex; align-items: flex-end; gap: 8px; margin-top: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: #09090b">Location
+<select value="{{selStr}}" onChange="{{pickCity}}" style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #e4e4e7; background: #ffffff; color: #09090b; font-size: 14px">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="14"><option value="{{o.v}}">{{o.name}}</option></sc-for>
+</select></label>
+<sc-if value="{{notSaved}}" hint-placeholder-val="{{ true }}"><button onClick="{{openSave}}" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #09090b; font-size: 14px; font-weight: 500; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save place</button></sc-if>
+<sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}"><a href="SavedPlaces.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #f4f4f5; color: #09090b; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="#09090b" stroke="#09090b" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a></sc-if>
+</div>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 500">Advisory</span><span style="font-size: 12px; color: #71717a">{{level}}</span></div>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4">
+<sc-for list="{{tips}}" as="t" hint-placeholder-count="3"><li>{{t.text}}</li></sc-for>
+</ol>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 500">Main Statistics</span><a href="Forecast.dc.html" style="font-size: 13px">Forecast →</a></div>
+<div style="display: flex; align-items: flex-end; gap: 14px">
+<div style="font-size: 64px; font-weight: 600; line-height: 0.95; font-variant-numeric: tabular-nums; color: {{aqiColor}}">{{city.aqi}}</div>
+<div style="padding-bottom: 4px"><div style="font-size: 16px; font-weight: 500">{{city.cat}}</div><div style="font-size: 12px; color: #71717a; margin-top: 2px">Main pollutant {{city.pol}}</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; color: #71717a">US AQI scale</span><a href="Guide.dc.html" aria-label="What the AQI levels mean" title="What the AQI levels mean" style="width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #09090b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a></div>
+<div style="position: relative; padding-top: 14px">
+<div style="position: absolute; top: 0; left: {{pointer}}; transform: translateX(-50%); font-size: 11px; color: #09090b">▼</div>
+<div style="height: 10px; border-radius: 4px; background: linear-gradient(90deg, #2563eb, #ca8a04)"></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 11px; color: #71717a; margin-top: 4px"><span>0</span><span>51</span><span>101</span><span>151</span><span>201</span><span>301+</span></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid #e4e4e7">
+<div><div style="font-size: 12px; color: #71717a">Temperature</div><div style="font-size: 22px; font-weight: 500; margin-top: 2px">{{city.temp}}°C</div></div>
+<div><div style="font-size: 12px; color: #71717a">Humidity</div><div style="font-size: 22px; font-weight: 500; margin-top: 2px">{{city.hum}}%</div></div>
+<div><div style="font-size: 12px; color: #71717a">Wind</div><div style="font-size: 22px; font-weight: 500; margin-top: 2px">{{city.wind}}<span style="font-size: 12px; color: #71717a"> km/h</span></div></div>
+</div>
+<div style="padding-top: 12px; border-top: 1px solid #e4e4e7">
+<div style="font-size: 12px; color: #71717a; margin-bottom: 8px">AQI, last 24 hours</div>
+<div style="display: flex; align-items: flex-end; gap: 3px; height: 64px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="24"><div title="{{b.tip}}" style="flex: 1; height: {{b.h}}; background: {{b.bg}}; border-radius: 2px"></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #71717a; margin-top: 6px"><span>24 h ago</span><span>12 h ago</span><span>Now</span></div>
+</div>
+</div>
+
+<div style="background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; line-height: 1.45">Save your home, school or work to get advice for your own places.</div>
+<div style="display: flex; align-items: center; gap: 14px"><a href="Register.dc.html" style="background: #18181b; color: #ffffff; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none">Create free account</a><a href="Login.dc.html" style="font-size: 14px">Log in</a></div>
+</div>
+<div style="font-size: 11px; color: #71717a">Sample readings for the mockup</div>
+</aside>
+<sc-if value="{{saveOpen}}" hint-placeholder-val="{{ false }}">
+<div class="fade" onClick="{{closeSave}}" style="position: absolute; inset: 0; z-index: 10; background: rgba(9,9,11,0.4); display: flex; align-items: flex-start; justify-content: center; padding-top: 96px">
+<div onClick="{{stopSave}}" style="width: 420px; max-width: calc(100% - 32px); background: #ffffff; border-radius: 10px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; color: #09090b">
+<sc-if value="{{saveForm}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Save {{saveCity}}</h2>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Place name<input value="{{pname}}" onChange="{{setPname}}" placeholder="Home, School, Work…" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Alert me when AQI goes above<input type="number" value="{{palert}}" onChange="{{setPalert}}" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button onClick="{{closeSave}}" style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; font-size: 14px; font-weight: 500">Cancel</button><button onClick="{{doSave}}" disabled="{{saveBlocked}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: {{saveBg}}; color: #ffffff; font-size: 14px; font-weight: 500">Save place</button></div>
+</sc-if>
+<sc-if value="{{saveDone}}" hint-placeholder-val="{{ false }}">
+<div style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #09090b; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Place saved.</h2>
+<div style="border: 1px solid #e4e4e7; border-radius: 8px">
+<sc-for list="{{savedRows}}" as="c" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #f4f4f5; font-size: 13px"><span style="color: #71717a">{{c.k}}</span><span style="font-weight: 500">{{c.v}}</span></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center"><a href="SavedPlaces.dc.html" style="font-size: 14px">Go to saved places</a><button onClick="{{closeSave}}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 8px; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 500">Done</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { saveOpen: false, saveDone: false, pname: '', palert: '100', saved: [], q: '', scale: false, sel: 0, layer: 'aqi', zoom: 1, open: false };
+    const X = (lon) => (lon - 120.90) * 1721, Y = (lat) => (14.76 - lat) * 1778;
+    const pt = (q) => X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1);
+    const coast = [[120.935,14.76],[120.94,14.70],[120.945,14.665],[120.955,14.64],[120.965,14.615],[120.968,14.595],[120.972,14.575],[120.982,14.555],[120.985,14.535],[120.99,14.51],[120.985,14.49],[120.975,14.465],[120.965,14.445],[120.955,14.42],[120.945,14.40]];
+    const lake = [[121.10,14.545],[121.075,14.535],[121.065,14.51],[121.06,14.48],[121.052,14.45],[121.05,14.42],[121.048,14.40]];
+    const river = [[120.968,14.595],[120.99,14.597],[121.01,14.59],[121.03,14.58],[121.05,14.572],[121.07,14.565],[121.08,14.55],[121.075,14.535]];
+    const line = (a) => 'M' + a.map(pt).join(' L');
+    const interp = (a, lat) => { for (let i = 0; i < a.length - 1; i++) { const p = a[i], q = a[i + 1]; if (lat <= p[1] && lat >= q[1]) return p[0] + (q[0] - p[0]) * (p[1] - lat) / (p[1] - q[1]); } return a[a.length - 1][0]; };
+    this.geo = {
+      water: line(coast) + ' L' + pt([120.90,14.40]) + ' L' + pt([120.90,14.76]) + ' Z',
+      lake: line(lake) + ' L' + pt([121.16,14.40]) + ' L' + pt([121.16,14.55]) + ' Z',
+      coast: line(coast), lakeEdge: line(lake), river: line(river) + ' M' + pt([121.095,14.72]) + ' L' + pt([121.10,14.66]) + ' L' + pt([121.09,14.62]) + ' L' + pt([121.08,14.57])
+    };
+    let s = 7, warm = '', cool = '';
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 2600; i++) {
+      const lon = 120.90 + rnd() * 0.26, lat = 14.40 + rnd() * 0.36;
+      if (lon < interp(coast, lat) + 0.002) continue;
+      if (lat < 14.545 && lon > interp(lake, lat) - 0.002) continue;
+      const d2 = Math.pow((lon - 121.01) / 0.07, 2) + Math.pow((lat - 14.59) / 0.1, 2), r = rnd();
+      const seg = 'M' + X(lon).toFixed(1) + ' ' + Y(lat).toFixed(1) + 'h0.1';
+      if (lon >= 121.12) { if (r < 0.12) cool += seg; continue; }
+      if (r < 0.15 + 0.6 * Math.exp(-d2)) warm += seg; else if (r < 0.75) cool += seg;
+    }
+    this.geo.dotsWarm = warm; this.geo.dotsCool = cool;
+    const C = (name, lat, lon, aqi, pol, temp, hum, wind) => ({ name, lat, lon, aqi, pol, temp, hum, wind, x: X(lon) / 460 * 100, y: Y(lat) / 640 * 100 });
+    this.cities = [
+      C('Quezon City', 14.676, 121.044, 78, 'PM2.5', 32, 68, 12), C('Manila', 14.599, 120.984, 112, 'PM2.5', 33, 71, 10),
+      C('Caloocan', 14.735, 121.03, 96, 'PM2.5', 31, 66, 13), C('Valenzuela', 14.70, 120.983, 132, 'PM10', 32, 69, 9),
+      C('Malabon', 14.662, 120.957, 104, 'PM10', 32, 72, 11), C('Marikina', 14.650, 121.103, 64, 'PM2.5', 30, 64, 14),
+      C('Pasig', 14.576, 121.085, 88, 'PM2.5', 31, 67, 12), C('Mandaluyong', 14.582, 121.036, 90, 'PM2.5', 32, 66, 11),
+      C('Makati', 14.552, 121.020, 92, 'PM2.5', 32, 65, 11), C('Pasay', 14.535, 121.000, 101, 'PM2.5', 32, 70, 13),
+      C('Taguig', 14.517, 121.050, 71, 'PM2.5', 31, 66, 12), C('Parañaque', 14.479, 121.019, 85, 'PM2.5', 31, 69, 14),
+      C('Las Piñas', 14.445, 120.993, 69, 'PM2.5', 31, 70, 15), C('Muntinlupa', 14.408, 121.041, 58, 'O3', 30, 68, 16)
+    ];
+    this.tips = [
+      ['Air is clean. Outdoor activities are fine.', 'Open windows to let fresh air in.', 'No mask needed.'],
+      ['Outdoor activities are fine for most people.', 'People with asthma or heart conditions: limit long time outdoors.', 'Bring a mask for busy roads like EDSA.'],
+      ['Wear an N95 or KN95 on your commute.', 'Move PE and long outdoor activities indoors.', 'Sensitive groups and PWDs: stay indoors when possible.'],
+      ['Avoid outdoor activities and delay trips that can wait.', 'Keep windows closed; use a fan or purifier if you have one.', 'Wear an N95 if you must go out.']
+    ];
+  }
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const band = (a) => (a <= 50 ? 0 : a <= 100 ? 1 : a <= 150 ? 2 : a <= 200 ? 3 : a <= 300 ? 4 : 5);
+    const cats = ['Good', 'Moderate', 'Unhealthy for sensitive groups', 'Unhealthy', 'Very unhealthy', 'Hazardous'];
+    const ranges = ['0–50', '51–100', '101–150', '151–200', '201–300', '301+'], lo = [0, 51, 101, 151, 201, 301], hi = [50, 100, 150, 200, 300, 500];
+    const lvl = ['Low exposure', 'Moderate exposure', 'High exposure', 'Very high exposure'];
+    const ql = st.q.trim().toLowerCase();
+    const res = ql ? this.cities.map((k, i) => ({ name: k.name, aqi: k.aqi, pick: () => set({ sel: i, q: '' }) })).filter((r) => r.name.toLowerCase().indexOf(ql) >= 0) : [];
+    const c = this.cities[st.sel], b = band(c.aqi);
+    const pb = Math.min(3, b);
+    const loB = [0, 51, 101, 151, 201, 301], hiB = [50, 100, 150, 200, 300, 500];
+    const frac = (b + (Math.min(c.aqi, hiB[b]) - loB[b]) / (hiB[b] - loB[b] + 1)) / 6;
+    const mix = (x, y) => Math.round(x + (y - x) * frac);
+    const aqiColor = 'rgb(' + mix(37, 202) + ',' + mix(99, 138) + ',' + mix(235, 4) + ')';
+    const cities = this.cities.map((k, i) => {
+      const on = i === st.sel;
+      const label = st.layer === 'aqi' ? String(k.aqi) : st.layer === 'temp' ? k.temp + '°' : String(k.wind);
+      return { name: k.name, left: k.x + '%', top: k.y + '%', label: label, size: on ? '56px' : '34px', font: on ? '20px' : '12px',
+        bg: on ? '#18181b' : '#ffffff', fg: on ? '#ffffff' : '#09090b', ring: on ? '#18181b' : '#d4d4d8', pick: () => set({ sel: i }) };
+    });
+    const bars = [];
+    for (let h = 0; h < 24; h++) {
+      const v = Math.max(20, Math.round(c.aqi * (0.78 + 0.22 * Math.sin((h - 6) / 24 * 6.283) + 0.06 * Math.sin(h * 1.7))));
+      const val = h === 23 ? c.aqi : v;
+      bars.push({ h: Math.round(Math.min(1, val / 160) * 64) + 'px', bg: h === 23 ? '#18181b' : '#d4d4d8', tip: (23 - h) + ' h ago: AQI ' + val });
+    }
+    const navIcons = [['Map', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14', true, 'V4.dc.html'], ['Forecast', 'M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z', false, 'Forecast.dc.html'], ['AQI guide', 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', false, 'Guide.dc.html'], ['Saved places', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z', false, 'SavedPlaces.dc.html']];
+    return Object.assign({}, this.geo, {
+      city: Object.assign({}, c, { cat: cats[b], lat: c.lat.toFixed(4), lon: c.lon.toFixed(4) }),
+      cities: cities, bars: bars, level: cats[b],
+      tips: this.tips[pb].map((t) => ({ text: t })),
+      scale: cats.map((k, i) => ({ label: k, range: ranges[i], now: i === b, bg: i === b ? '#f4f4f5' : 'transparent', weight: i === b ? '600' : '400' })),
+      aqiColor: aqiColor,
+      pointer: ((b + (Math.min(c.aqi, hi[b]) - lo[b]) / (hi[b] - lo[b] + 1)) / 6 * 100).toFixed(1) + '%',
+      options: this.cities.map((k, i) => ({ v: String(i), name: k.name })), selStr: String(st.sel),
+      pickCity: (e) => set({ sel: +e.target.value }),
+      layers: [['aqi', 'AQI'], ['temp', 'Temperature'], ['wind', 'Wind']].map((l) => ({ label: l[1], bg: st.layer === l[0] ? '#18181b' : 'transparent', fg: st.layer === l[0] ? '#ffffff' : '#09090b', pick: () => set({ layer: l[0] }) })),
+      nav: navIcons.map((n) => ({ label: n[0], icon: n[1], href: n[3], bg: n[2] ? '#18181b' : 'transparent', fg: n[2] ? '#ffffff' : '#3f3f46' })),
+      hasQ: !!st.q.trim(), q: st.q, setQ: (e) => set({ q: e.target.value }), results: res, noResults: !!st.q.trim() && !res.length,
+      saveCity: c.name, notSaved: st.saved.indexOf(c.name) < 0, isSaved: st.saved.indexOf(c.name) >= 0,
+      saveOpen: st.saveOpen, saveForm: !st.saveDone, saveDone: st.saveDone, pname: st.pname, palert: st.palert,
+      setPname: (e) => set({ pname: e.target.value }), setPalert: (e) => set({ palert: e.target.value }),
+      saveBlocked: !st.pname.trim(), saveBg: st.pname.trim() ? '#18181b' : '#a1a1aa',
+      openSave: () => set({ saveOpen: true, saveDone: false, pname: '', palert: '100' }),
+      closeSave: () => set({ saveOpen: false }), stopSave: (e) => e.stopPropagation(),
+      doSave: () => st.pname.trim() && set({ saveDone: true, saved: st.saved.concat([c.name]) }),
+      savedRows: [{ k: 'Place name', v: st.pname }, { k: 'City', v: c.name }, { k: 'Alert above', v: 'AQI ' + st.palert }, { k: 'Created', v: '17:05 25/11/2026' }],
+      scaleOpen: st.scale, openScale: () => set({ scale: true }), closeScale: () => set({ scale: false }), stop: (e) => e.stopPropagation(),
+      open: st.open, railW: st.open ? '200px' : '72px', toggleRail: () => set({ open: !st.open }),
+      zoom: st.zoom, origin: c.x + '% ' + c.y + '%',
+      zoomIn: () => set({ zoom: Math.min(2.2, +(st.zoom + 0.4).toFixed(1)) }), zoomOut: () => set({ zoom: Math.max(1, +(st.zoom - 0.4).toFixed(1)) })
+    });
+  }
+}
+</script>
+</body>
+</html>

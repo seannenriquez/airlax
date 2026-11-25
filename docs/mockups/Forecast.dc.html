@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airlax forecast</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#09090b}a:hover{color:#52525b}
+button,select,input,textarea{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+th{font-weight:500;color:#71717a;font-size:12px;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e4e7;white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #f4f4f5;font-size:14px;vertical-align:top}
+.fade{animation:fd .16s ease-out}@keyframes fd{from{opacity:0}to{opacity:1}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 860px; display: flex; flex-wrap: wrap; background: #ffffff; color: #09090b; font-family: Inter, system-ui, sans-serif">
+<nav style="flex: 0 0 auto; width: {{railW}}; transition: width .2s ease; background: #ffffff; border-right: 1px solid #e4e4e7; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; box-sizing: border-box; overflow: hidden">
+<button onClick="{{toggleRail}}" aria-label="Open or close menu" style="display: flex; align-items: center; gap: 12px; height: 48px; padding: 0; border: 0; background: transparent; color: #09090b; font-size: 18px; font-weight: 600; margin-bottom: 12px"><span style="width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #09090b; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"/></svg></span><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Airlax</span></sc-if></button>
+<a href="V4.dc.html" aria-label="Map" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: transparent; color: #3f3f46; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Map</span></sc-if></a>
+<a href="Forecast.dc.html" aria-label="Forecast" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Forecast</span></sc-if></a>
+<a href="Guide.dc.html" aria-label="AQI guide" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: transparent; color: #3f3f46; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>AQI guide</span></sc-if></a>
+<a href="SavedPlaces.dc.html" aria-label="Saved places" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; background: transparent; color: #3f3f46; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Saved places</span></sc-if></a>
+<div style="flex: 1"></div>
+<a href="Login.dc.html" aria-label="Log in" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px; color: #71717a; font-size: 14px; text-decoration: none; white-space: nowrap"><span style="width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; background: #d4d4d8"></span><sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><span>Log in</span></sc-if></a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div><h1 style="margin: 0; font-size: 28px; font-weight: 600">Forecast for {{city}}</h1><div style="margin-top: 4px; font-size: 13px; color: #71717a">Updated 16:05 25/11/2026</div></div>
+<div style="display: flex; gap: 8px; align-items: flex-start; flex: 0 1 460px"><div style="position: relative; width: 100%; max-width: 320px">
+<label><span style="position: absolute; left: -9999px">Search a city</span><input value="{{q}}" onChange="{{setQ}}" placeholder="Search a city" style="width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px 0 36px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #09090b; font-size: 14px"></label>
+<svg style="position: absolute; left: 12px; top: 12px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 6; top: 46px; left: 0; right: 0; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 4px; box-sizing: border-box">
+<sc-for list="{{results}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; height: 38px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #09090b; font-size: 14px; text-align: left"><span>{{r.name}}</span><span style="font-size: 12px; color: #71717a">AQI {{r.aqi}}</span></button></sc-for>
+<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px; font-size: 13px; color: #71717a">No city matches “{{q}}”</div></sc-if>
+</div></sc-if>
+</div>
+ <sc-if value="{{notSaved}}" hint-placeholder-val="{{ true }}"><button onClick="{{openSave}}" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #09090b; font-size: 14px; font-weight: 500; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save place</button></sc-if>
+<sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}"><a href="SavedPlaces.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #f4f4f5; color: #09090b; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="#09090b" stroke="#09090b" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a></sc-if>
+</div>
+</div>
+
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px">
+<div style="font-size: 16px; font-weight: 500">Next 24 hours</div>
+<div style="display: flex; gap: 8px; overflow-x: auto; margin-top: 14px; padding-bottom: 4px">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="12"><div style="flex: 1 0 76px; border: 1px solid {{h.ring}}; background: {{h.bg}}; border-radius: 8px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="font-size: 12px; font-weight: {{h.w}}; color: #52525b">{{h.t}}</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><sc-if value="{{h.sun}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></sc-if><sc-if value="{{h.cloud}}" hint-placeholder-val="{{ true }}"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></sc-if><sc-if value="{{h.rain}}" hint-placeholder-val="{{ false }}"><path d="M7 15a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/></sc-if><sc-if value="{{h.moon}}" hint-placeholder-val="{{ false }}"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></sc-if></svg>
+<span style="font-size: 18px; font-weight: 500">{{h.temp}}°</span>
+<span style="font-size: 12px; color: #71717a">{{h.rain}}% rain</span>
+<span style="padding: 1px 6px; border-radius: 4px; background: #f4f4f5; font-size: 12px; font-variant-numeric: tabular-nums">AQI {{h.aqi}}</span>
+</div></sc-for>
+</div>
+</div>
+
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; overflow-x: auto">
+<div style="padding: 18px 20px 6px; font-size: 16px; font-weight: 500">Next 4 days</div>
+<table style="width: 100%; min-width: 720px; border-collapse: collapse">
+<thead><tr><th style="padding-left: 20px">Day</th><th>Weather</th><th>High</th><th>Low</th><th>Rain chance</th><th>Wind</th><th>Expected AQI</th><th>Mask</th></tr></thead>
+<tbody>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="4"><tr>
+<td style="padding-left: 20px; font-weight: 500; vertical-align: middle">{{d.day}}</td>
+<td style="vertical-align: middle"><div style="display: flex; align-items: center; gap: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><sc-if value="{{d.sun}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></sc-if><sc-if value="{{d.cloud}}" hint-placeholder-val="{{ true }}"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></sc-if><sc-if value="{{d.rain}}" hint-placeholder-val="{{ false }}"><path d="M7 15a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/></sc-if><sc-if value="{{d.moon}}" hint-placeholder-val="{{ false }}"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></sc-if></svg><span>{{d.sky}}</span></div></td>
+<td style="vertical-align: middle">{{d.hi}}°C</td><td style="vertical-align: middle; color: #71717a">{{d.lo}}°C</td>
+<td style="vertical-align: middle">{{d.rain}}%</td><td style="vertical-align: middle">{{d.wind}} km/h</td>
+<td style="vertical-align: middle; font-variant-numeric: tabular-nums">{{d.aqi}} <span style="margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f4f4f5; font-size: 12px">{{d.cat}}</span></td>
+<td style="vertical-align: middle; font-weight: {{d.maskW}}">{{d.mask}}</td>
+</tr></sc-for>
+</tbody></table>
+</div>
+<div style="font-size: 11px; color: #71717a">Sample forecast for the mockup</div>
+</main>
+<sc-if value="{{saveOpen}}" hint-placeholder-val="{{ false }}">
+<div class="fade" onClick="{{closeSave}}" style="position: absolute; inset: 0; z-index: 10; background: rgba(9,9,11,0.4); display: flex; align-items: flex-start; justify-content: center; padding-top: 96px">
+<div onClick="{{stopSave}}" style="width: 420px; max-width: calc(100% - 32px); background: #ffffff; border-radius: 10px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; color: #09090b">
+<sc-if value="{{saveForm}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Save {{saveCity}}</h2>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Place name<input value="{{pname}}" onChange="{{setPname}}" placeholder="Home, School, Work…" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Alert me when AQI goes above<input type="number" value="{{palert}}" onChange="{{setPalert}}" style="height: 38px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px"></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button onClick="{{closeSave}}" style="height: 38px; padding: 0 14px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; font-size: 14px; font-weight: 500">Cancel</button><button onClick="{{doSave}}" disabled="{{saveBlocked}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: {{saveBg}}; color: #ffffff; font-size: 14px; font-weight: 500">Save place</button></div>
+</sc-if>
+<sc-if value="{{saveDone}}" hint-placeholder-val="{{ false }}">
+<div style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #09090b; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Place saved.</h2>
+<div style="border: 1px solid #e4e4e7; border-radius: 8px">
+<sc-for list="{{savedRows}}" as="c" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #f4f4f5; font-size: 13px"><span style="color: #71717a">{{c.k}}</span><span style="font-weight: 500">{{c.v}}</span></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center"><a href="SavedPlaces.dc.html" style="font-size: 14px">Go to saved places</a><button onClick="{{closeSave}}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 8px; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 500">Done</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { saveOpen: false, saveDone: false, pname: '', palert: '100', saved: [], q: '', open: false, sel: 0 }; }
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const sky = (k) => ({ sun: k === 'sun', cloud: k === 'cloud', rain: k === 'rain', moon: k === 'moon' });
+    const cat = (a) => (a <= 50 ? 'Good' : a <= 100 ? 'Moderate' : a <= 150 ? 'Sensitive groups' : 'Unhealthy');
+    const mask = (a) => (a <= 50 ? 'Not needed' : a <= 100 ? 'Optional' : 'Wear N95');
+    const C = [['Quezon City', 78], ['Manila', 112], ['Caloocan', 96], ['Valenzuela', 132], ['Malabon', 104], ['Marikina', 64], ['Pasig', 88], ['Mandaluyong', 90], ['Makati', 92], ['Pasay', 101], ['Taguig', 71], ['Parañaque', 85], ['Las Piñas', 69], ['Muntinlupa', 58]];
+    const city = C[st.sel][0], ql = st.q.trim().toLowerCase();
+    const res = ql ? C.map((c, i) => ({ name: c[0], aqi: c[1], pick: () => set({ sel: i, q: '' }) })).filter((r) => r.name.toLowerCase().indexOf(ql) >= 0) : [];
+    const H = [['Now', 32, 10, 78, 'sun'], ['18:00', 30, 15, 80, 'cloud'], ['20:00', 28, 55, 84, 'rain'], ['22:00', 27, 60, 76, 'rain'], ['00:00', 26, 35, 63, 'moon'], ['02:00', 26, 20, 55, 'moon'],
+      ['04:00', 25, 15, 52, 'moon'], ['06:00', 26, 10, 61, 'cloud'], ['08:00', 28, 5, 104, 'sun'], ['10:00', 31, 5, 108, 'sun'], ['12:00', 33, 10, 92, 'sun'], ['14:00', 33, 25, 85, 'cloud']];
+    const D = [['Tomorrow', 'Partly cloudy', 'cloud', 33, 25, 30, 12, 92], ['Fri', 'Rain showers', 'rain', 30, 25, 70, 18, 58], ['Sat', 'Sunny', 'sun', 34, 26, 10, 9, 118], ['Sun', 'Partly cloudy', 'cloud', 33, 25, 25, 11, 84]];
+    return {
+      open: st.open, railW: st.open ? '200px' : '72px', toggleRail: () => set({ open: !st.open }),
+      city: city, hasQ: !!st.q.trim(), q: st.q, setQ: (e) => set({ q: e.target.value }),
+      results: res, noResults: !!st.q.trim() && !res.length,
+      saveCity: city, notSaved: st.saved.indexOf(city) < 0, isSaved: st.saved.indexOf(city) >= 0,
+      saveOpen: st.saveOpen, saveForm: !st.saveDone, saveDone: st.saveDone, pname: st.pname, palert: st.palert,
+      setPname: (e) => set({ pname: e.target.value }), setPalert: (e) => set({ palert: e.target.value }),
+      saveBlocked: !st.pname.trim(), saveBg: st.pname.trim() ? '#18181b' : '#a1a1aa',
+      openSave: () => set({ saveOpen: true, saveDone: false, pname: '', palert: '100' }),
+      closeSave: () => set({ saveOpen: false }), stopSave: (e) => e.stopPropagation(),
+      doSave: () => st.pname.trim() && set({ saveDone: true, saved: st.saved.concat([city]) }),
+      savedRows: [{ k: 'Place name', v: st.pname }, { k: 'City', v: city }, { k: 'Alert above', v: 'AQI ' + st.palert }, { k: 'Created', v: '17:05 25/11/2026' }],
+      hours: H.map((h, i) => Object.assign({ t: h[0], temp: h[1], rain: h[2], aqi: h[3], w: i === 0 ? '600' : '400', bg: i === 0 ? '#fafafa' : '#ffffff', ring: i === 0 ? '#18181b' : '#e4e4e7' }, sky(h[4]))),
+      days: D.map((d) => Object.assign({ day: d[0], sky: d[1], hi: d[3], lo: d[4], rain: d[5], wind: d[6], aqi: d[7], cat: cat(d[7]), mask: mask(d[7]), maskW: d[7] > 100 ? '600' : '400' }, sky(d[2])))
+    };
+  }
+}
+</script>
+</body>
+</html>
