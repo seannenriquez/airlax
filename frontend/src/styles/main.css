@@ -76,6 +76,19 @@
     transition-timing-function: ease;
 }
 
+.pagination-bar {
+    left: 0;
+    transition-property: left;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+}
+
+@media (min-width: 768px) {
+    .pagination-bar {
+        left: var(--side-menu-width, 72px);
+    }
+}
+
 .map-zoom {
     transition-property: transform;
     transition-duration: 250ms;

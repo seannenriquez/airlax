@@ -227,7 +227,7 @@ function HomePage() {
                                         })}
                                     </select>
                                 </label>
-                                <SavePlaceButton />
+                                <SavePlaceButton city={selectedCity} />
                             </div>
                         ) : null}
                     </div>

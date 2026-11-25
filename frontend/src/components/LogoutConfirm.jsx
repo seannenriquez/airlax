@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { startTransition, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Popup from './Popup.jsx';
 import StatusMessage from './StatusMessage.jsx';
@@ -19,9 +19,11 @@ function LogoutConfirm({ onClose }) {
         try {
             await logout();
             clearSavedToken();
-            setCurrentUser(null);
             onClose();
             navigate('/');
+            startTransition(function forgetUser() {
+                setCurrentUser(null);
+            });
         } catch (error) {
             setErrorMessage(getErrorMessage(error));
             setIsLoggingOut(false);

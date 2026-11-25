@@ -126,7 +126,7 @@ function ForecastPage() {
                     {cities.length > 0 ? (
                         <div className="flex items-start gap-2 w-full md:w-auto md:flex-[0_1_460px] md:justify-end">
                             <CitySearch cities={cities} onPickCity={pickCity} />
-                            <SavePlaceButton />
+                            <SavePlaceButton city={selectedCity} />
                         </div>
                     ) : null}
                 </div>

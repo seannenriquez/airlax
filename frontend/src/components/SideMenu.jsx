@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import LogoutConfirm from './LogoutConfirm.jsx';
@@ -6,6 +6,9 @@ import { AlertIcon, CityIcon, CloudIcon, GuideIcon, MapIcon, PinIcon, UsersIcon,
 
 const LOGO_ICON_SIZE = 22;
 const ADMIN_ROLE = 'admin';
+const MENU_WIDTH_VARIABLE = '--side-menu-width';
+const OPEN_MENU_WIDTH = '200px';
+const CLOSED_MENU_WIDTH = '72px';
 
 const PUBLIC_MENU_ITEMS = [
     {
@@ -82,6 +85,12 @@ function SideMenu() {
     const location = useLocation();
     const [isOpen, setIsOpen] = useState(false);
     const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
+
+    // Share the menu width with the pagination bar
+    useEffect(function shareMenuWidth() {
+        const menuWidth = isOpen ? OPEN_MENU_WIDTH : CLOSED_MENU_WIDTH;
+        document.documentElement.style.setProperty(MENU_WIDTH_VARIABLE, menuWidth);
+    }, [isOpen]);
 
     let menuItems = PUBLIC_MENU_ITEMS;
 
