@@ -5,6 +5,8 @@ import PlacePopup from '../components/PlacePopup.jsx';
 import ConfirmPopup from '../components/ConfirmPopup.jsx';
 import Pagination from '../components/Pagination.jsx';
 import StatusMessage from '../components/StatusMessage.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { SkeletonTable } from '../components/Skeleton.jsx';
 import { ChevronLeftIcon, PlusIcon, SearchIcon, TrashIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import {
@@ -131,7 +133,7 @@ function SavedPlacesPage() {
         return (
             <AppLayout>
                 <main className="px-4 py-5 md:px-10 md:py-8">
-                    <StatusMessage kind="loading">Checking your account…</StatusMessage>
+                    <SkeletonTable label="Checking your account" />
                 </main>
             </AppLayout>
         );
@@ -222,7 +224,7 @@ function SavedPlacesPage() {
 
     return (
         <AppLayout>
-            <main className="pb-24 md:px-10 md:py-8 flex flex-col gap-4 md:gap-5">
+            <main className="min-h-[calc(100vh-56px)] md:min-h-screen pb-24 md:px-10 md:py-8 flex flex-col gap-4 md:gap-5">
                 <div className="px-4 pt-4 md:p-0 flex flex-wrap items-center justify-between gap-3">
                     {isShowingDeleted ? (
                         <div className="flex items-center gap-2">
@@ -287,10 +289,10 @@ function SavedPlacesPage() {
                 </div>
 
                 {actionError !== '' ? <div className="px-4 md:p-0"><StatusMessage kind="error">{actionError}</StatusMessage></div> : null}
-                {isLoading ? <div className="px-4 md:p-0"><StatusMessage kind="loading">Loading places…</StatusMessage></div> : null}
+                {isLoading ? <SkeletonTable label="Loading places" /> : null}
                 {listError !== '' ? <div className="px-4 md:p-0"><StatusMessage kind="error">{listError}</StatusMessage></div> : null}
                 {!isLoading && listError === '' && places.length === 0 ? (
-                    <div className="px-4 md:p-0"><StatusMessage kind="empty">{emptyMessage}</StatusMessage></div>
+                    <EmptyState message={emptyMessage} />
                 ) : null}
 
                 {places.length > 0 ? (

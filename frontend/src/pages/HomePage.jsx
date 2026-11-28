@@ -7,6 +7,8 @@ import SavePlaceButton from '../components/SavePlaceButton.jsx';
 import AdvisoryCard from '../components/AdvisoryCard.jsx';
 import StatisticsCard from '../components/StatisticsCard.jsx';
 import StatusMessage from '../components/StatusMessage.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { SkeletonBlock, SkeletonPanel, SkeletonStatistics } from '../components/Skeleton.jsx';
 import { MinusIcon, PlusIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import { getCities, getCity } from '../api/cities.js';
@@ -138,8 +140,9 @@ function HomePage() {
 
                     <div className="relative isolate w-full h-[420px] border border-border rounded-panel overflow-hidden bg-muted-subtle lg:absolute lg:inset-0 lg:h-auto lg:border-0 lg:rounded-none">
                         {isLoadingCities ? (
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <StatusMessage kind="loading">Loading the map…</StatusMessage>
+                            <div role="status" className="absolute inset-0">
+                                <span className="sr-only">Loading the map</span>
+                                <SkeletonBlock className="w-full h-full rounded-none" />
                             </div>
                         ) : (
                             <MetroManilaMap
@@ -231,30 +234,45 @@ function HomePage() {
                         ) : null}
                     </div>
 
-                    {isLoadingCities ? <StatusMessage kind="loading">Loading cities…</StatusMessage> : null}
+                    {isLoadingCities ? (
+                        <div className="flex flex-col gap-4">
+                            <SkeletonStatistics label="Loading air quality" />
+                            <div className="md:order-first">
+                                <SkeletonPanel label="Loading the advisory" />
+                            </div>
+                        </div>
+                    ) : null}
                     {citiesError !== '' ? <StatusMessage kind="error">{citiesError}</StatusMessage> : null}
                     {!isLoadingCities && citiesError === '' && cities.length === 0 ? (
-                        <StatusMessage kind="empty">No cities are being tracked yet.</StatusMessage>
+                        <EmptyState message="No cities are being tracked yet." />
                     ) : null}
 
                     {isLoadingCity ? (
-                        <StatusMessage kind="loading">Loading air quality for {selectedCity.name}…</StatusMessage>
+                        <div className="flex flex-col gap-4">
+                            <SkeletonStatistics label={'Loading air quality for ' + selectedCity.name} />
+                            <div className="md:order-first">
+                                <SkeletonPanel label="Loading the advisory" />
+                            </div>
+                        </div>
                     ) : null}
                     {cityError !== '' ? <StatusMessage kind="error">{cityError}</StatusMessage> : null}
 
                     {hasDetailsForSelected && latestReading === null ? (
-                        <StatusMessage kind="empty">No readings yet for {selectedCity.name}.</StatusMessage>
+                        <EmptyState message={'No readings yet for ' + selectedCity.name + '.'} />
                     ) : null}
 
                     {hasDetailsForSelected && latestReading !== null ? (
-                        <>
-                            <AdvisoryCard advisory={cityDetails.advisory} aqi={latestReading.aqi} />
+                        <div className="flex flex-col gap-4">
                             <StatisticsCard
                                 cityId={selectedCity.id}
                                 reading={latestReading}
                                 recentReadings={cityDetails.readings}
+                                layer={mapLayer}
                             />
-                        </>
+                            <div className="md:order-first">
+                                <AdvisoryCard advisory={cityDetails.advisory} aqi={latestReading.aqi} />
+                            </div>
+                        </div>
                     ) : null}
 
                     {currentUser === null ? (

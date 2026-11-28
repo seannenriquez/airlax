@@ -147,7 +147,7 @@ function AdminCitiesPage() {
 
     return (
         <AdminLayout>
-            <main className="pb-24 md:px-10 md:py-8 flex flex-col gap-4 md:gap-5">
+            <main className="min-h-[calc(100vh-56px)] md:min-h-screen pb-24 md:px-10 md:py-8 flex flex-col gap-4 md:gap-5">
                 <AdminToolbar
                     title="Cities"
                     list={list}

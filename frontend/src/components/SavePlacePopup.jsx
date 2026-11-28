@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Popup from './Popup.jsx';
 import TextField from './TextField.jsx';
 import StatusMessage from './StatusMessage.jsx';
-import { DetailList, SuccessMark } from './SuccessDetails.jsx';
+import { DetailList, SuccessHeader } from './SuccessDetails.jsx';
 import { createSavedPlace } from '../api/savedPlaces.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { findPlaceErrors, readServerFieldErrors } from '../logic/placeValidation.js';
@@ -55,8 +55,7 @@ function SavePlacePopup({ city, onClose, onSaved }) {
 
         return (
             <Popup onClose={onClose} labelledBy="saved-title">
-                <SuccessMark />
-                <h2 id="saved-title" className="text-[17px] font-semibold">{savedResult.message}</h2>
+                <SuccessHeader titleId="saved-title" message={savedResult.message} />
                 <DetailList
                     rows={[
                         {

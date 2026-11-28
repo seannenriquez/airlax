@@ -10,6 +10,16 @@ export function SuccessMark() {
     );
 }
 
+// Check and message, centered
+export function SuccessHeader({ titleId, message }) {
+    return (
+        <div className="flex flex-col items-center gap-3 text-center">
+            <SuccessMark />
+            <h2 id={titleId} className="text-[17px] font-semibold break-words">{message}</h2>
+        </div>
+    );
+}
+
 // Rows of name and value
 export function DetailList({ rows }) {
     return (

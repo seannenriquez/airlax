@@ -43,6 +43,7 @@ class OpenMeteoService
 
     private const WEATHER_HOURLY = [
         'temperature_2m',
+        'relative_humidity_2m',
         'precipitation_probability',
         'wind_speed_10m',
         'weather_code',
@@ -65,7 +66,7 @@ class OpenMeteoService
         return $this->askOpenMeteo(config('services.open_meteo.weather_url'), $cities, [
             'current' => implode(',', self::WEATHER_NOW),
             'hourly' => implode(',', self::WEATHER_HOURLY),
-            'past_days' => 0,
+            'past_days' => self::PAST_DAYS,
         ]);
     }
 

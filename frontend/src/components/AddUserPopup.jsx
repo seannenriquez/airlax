@@ -4,7 +4,7 @@ import TextField from './TextField.jsx';
 import PasswordField from './PasswordField.jsx';
 import PasswordChecklist from './PasswordChecklist.jsx';
 import StatusMessage from './StatusMessage.jsx';
-import { DetailList, SuccessMark } from './SuccessDetails.jsx';
+import { DetailList, SuccessHeader } from './SuccessDetails.jsx';
 import { USERS_PATH, createRecord } from '../api/admin.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { arePasswordRulesMet, isValidEmail } from '../logic/validation.js';
@@ -64,8 +64,7 @@ function AddUserPopup({ onClose, onChanged }) {
     if (createdUser !== null) {
         return (
             <Popup onClose={onClose} labelledBy="user-created-title">
-                <SuccessMark />
-                <h2 id="user-created-title" className="text-[17px] font-semibold">{resultMessage}</h2>
+                <SuccessHeader titleId="user-created-title" message={resultMessage} />
                 <DetailList
                     rows={[
                         {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Popup from './Popup.jsx';
 import TextField from './TextField.jsx';
 import StatusMessage from './StatusMessage.jsx';
-import { ChangeList, DetailList, SuccessMark } from './SuccessDetails.jsx';
+import { ChangeList, DetailList, SuccessHeader } from './SuccessDetails.jsx';
 import { createSavedPlace, updateSavedPlace } from '../api/savedPlaces.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { findPlaceErrors, readServerFieldErrors } from '../logic/placeValidation.js';
@@ -139,8 +139,7 @@ function PlacePopup({ place, cities, onClose, onChanged }) {
 
         return (
             <Popup onClose={onClose} labelledBy="place-result-title">
-                <SuccessMark />
-                <h2 id="place-result-title" className="text-[17px] font-semibold break-words">{result.message}</h2>
+                <SuccessHeader titleId="place-result-title" message={result.message} />
                 {details}
                 <div className="flex justify-end">
                     <button

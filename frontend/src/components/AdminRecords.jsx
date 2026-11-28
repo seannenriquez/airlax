@@ -2,6 +2,8 @@ import { useState } from 'react';
 import ConfirmPopup from './ConfirmPopup.jsx';
 import Pagination from './Pagination.jsx';
 import StatusMessage from './StatusMessage.jsx';
+import EmptyState from './EmptyState.jsx';
+import { SkeletonTable } from './Skeleton.jsx';
 import { TrashIcon } from './Icons.jsx';
 import { deleteRecord, forceDeleteRecord, restoreRecord } from '../api/admin.js';
 import { getErrorMessage } from '../logic/errors.js';
@@ -136,10 +138,10 @@ function AdminRecords({ list, basePath, itemName, getRecordLabel, columns, getPh
     return (
         <>
             {actionError !== '' ? <div className="px-4 md:p-0"><StatusMessage kind="error">{actionError}</StatusMessage></div> : null}
-            {list.isLoading ? <div className="px-4 md:p-0"><StatusMessage kind="loading">Loading {itemName}…</StatusMessage></div> : null}
+            {list.isLoading ? <SkeletonTable label={'Loading ' + itemName} /> : null}
             {list.listError !== '' ? <div className="px-4 md:p-0"><StatusMessage kind="error">{list.listError}</StatusMessage></div> : null}
             {!list.isLoading && list.listError === '' && list.records.length === 0 ? (
-                <div className="px-4 md:p-0"><StatusMessage kind="empty">{emptyMessage}</StatusMessage></div>
+                <EmptyState message={emptyMessage} />
             ) : null}
 
             {list.records.length > 0 ? (

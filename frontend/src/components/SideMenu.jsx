@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import CurrentUserContext from '../logic/currentUserContext.js';
-import LogoutConfirm from './LogoutConfirm.jsx';
+import ProfileMenu from './ProfileMenu.jsx';
 import { AlertIcon, CityIcon, CloudIcon, GuideIcon, MapIcon, PinIcon, UsersIcon, WindIcon } from './Icons.jsx';
 
 const LOGO_ICON_SIZE = 22;
@@ -84,7 +84,6 @@ function SideMenu() {
     const { currentUser } = useContext(CurrentUserContext);
     const location = useLocation();
     const [isOpen, setIsOpen] = useState(false);
-    const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
 
     // Share the menu width with the pagination bar
     useEffect(function shareMenuWidth() {
@@ -111,7 +110,7 @@ function SideMenu() {
         <>
             <nav
                 aria-label="Main menu"
-                className={'hidden md:flex sticky top-0 h-screen shrink-0 flex-col gap-1 px-3 py-4 bg-background border-r border-border overflow-hidden side-menu-width ' + (isOpen ? 'w-[200px]' : 'w-[72px]')}
+                className={'hidden md:flex sticky top-0 z-30 h-screen shrink-0 flex-col gap-1 px-3 py-4 bg-background border-r border-border side-menu-width ' + (isOpen ? 'w-[200px]' : 'w-[72px]')}
             >
                 <button
                     type="button"
@@ -125,7 +124,7 @@ function SideMenu() {
                     <span className="w-11 h-11 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                         <WindIcon size={LOGO_ICON_SIZE} />
                     </span>
-                    {isOpen ? <span>Airlax</span> : null}
+                    {isOpen ? <span className="truncate min-w-0">Airlax</span> : null}
                 </button>
                 {menuItems.map(function renderMenuItem(menuItem) {
                     const Icon = menuItem.Icon;
@@ -140,7 +139,7 @@ function SideMenu() {
                             className={getMenuLinkClass}
                         >
                             <Icon />
-                            {isOpen ? <span>{menuItem.label}</span> : null}
+                            {isOpen ? <span className="truncate min-w-0">{menuItem.label}</span> : null}
                         </NavLink>
                     );
                 })}
@@ -152,23 +151,11 @@ function SideMenu() {
                         className="flex items-center gap-3 h-11 px-1.5 text-sm text-muted-foreground whitespace-nowrap"
                     >
                         <span className="w-8 h-8 shrink-0 rounded-full bg-avatar" />
-                        {isOpen ? <span>Log in</span> : null}
+                        {isOpen ? <span className="truncate min-w-0">Log in</span> : null}
                     </Link>
                 ) : (
-                    <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-3 h-11 px-1.5 text-sm whitespace-nowrap" title={currentUser.name}>
-                            <span className="w-8 h-8 shrink-0 rounded-full bg-avatar" />
-                            {isOpen ? <span className="truncate font-medium">{currentUser.name}</span> : null}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={function askToLogOut() {
-                                setIsConfirmingLogout(true);
-                            }}
-                            className="h-9 px-1.5 rounded-control text-sm text-muted-foreground text-left whitespace-nowrap hover:bg-muted"
-                        >
-                            Log out
-                        </button>
+                    <div className="px-1.5 py-1.5">
+                        <ProfileMenu user={currentUser} opensTowards="right" showName={isOpen} />
                     </div>
                 )}
             </nav>
@@ -201,27 +188,12 @@ function SideMenu() {
                             <span className="w-8 h-8 rounded-full bg-avatar" />
                         </Link>
                     ) : (
-                        <button
-                            type="button"
-                            onClick={function askToLogOut() {
-                                setIsConfirmingLogout(true);
-                            }}
-                            aria-label={'Log out ' + currentUser.name}
-                            className="w-10 h-10 flex items-center justify-center"
-                        >
-                            <span className="w-8 h-8 rounded-full bg-avatar" />
-                        </button>
+                        <div className="w-10 h-10 flex items-center justify-center">
+                            <ProfileMenu user={currentUser} opensTowards="below" showName={false} />
+                        </div>
                     )}
                 </nav>
             </header>
-
-            {isConfirmingLogout ? (
-                <LogoutConfirm
-                    onClose={function closeConfirm() {
-                        setIsConfirmingLogout(false);
-                    }}
-                />
-            ) : null}
         </>
     );
 }

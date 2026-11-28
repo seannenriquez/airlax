@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Popup from './Popup.jsx';
 import StatusMessage from './StatusMessage.jsx';
-import { ChangeList, DetailList, SuccessMark } from './SuccessDetails.jsx';
+import { ChangeList, DetailList, SuccessHeader } from './SuccessDetails.jsx';
 import { getErrorMessage } from '../logic/errors.js';
 import { readServerFieldErrors } from '../logic/placeValidation.js';
 import { formatDateTime } from '../logic/dates.js';
@@ -120,8 +120,7 @@ function RecordPopup({ recordName, record, fields, startingValues, validate, onS
 
         return (
             <Popup onClose={onClose} labelledBy="record-result-title">
-                <SuccessMark />
-                <h2 id="record-result-title" className="text-[17px] font-semibold break-words">{result.message}</h2>
+                <SuccessHeader titleId="record-result-title" message={result.message} />
                 {details}
                 <div className="flex justify-end">
                     <button

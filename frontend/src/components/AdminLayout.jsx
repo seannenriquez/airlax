@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import CurrentUserContext from '../logic/currentUserContext.js';
-import LogoutConfirm from './LogoutConfirm.jsx';
-import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, CityIcon, LogoutIcon, MapIcon, MenuIcon, UsersIcon, WindIcon } from './Icons.jsx';
+import ProfileMenu from './ProfileMenu.jsx';
+import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, CityIcon, MapIcon, MenuIcon, UsersIcon, WindIcon } from './Icons.jsx';
 
 const LOGO_ICON_SIZE = 18;
 const MENU_WIDTH_VARIABLE = '--side-menu-width';
@@ -47,7 +47,6 @@ function AdminLayout({ children }) {
     const { currentUser } = useContext(CurrentUserContext);
     const [isOpen, setIsOpen] = useState(true);
     const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
-    const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
 
     // Share the menu width with the pagination bar
     useEffect(function shareMenuWidth() {
@@ -75,31 +74,19 @@ function AdminLayout({ children }) {
                 className={getMenuLinkClass}
             >
                 <Icon />
-                <span className={isOpen ? '' : 'md:hidden'}>{menuItem.label}</span>
+                <span className={'truncate min-w-0 ' + (isOpen ? '' : 'md:hidden')}>{menuItem.label}</span>
             </NavLink>
         );
     });
 
     const accountBlock = (
-        <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3 px-1" title={currentUser.name}>
-                <span className="w-8 h-8 shrink-0 rounded-full bg-avatar" />
-                <span className={'min-w-0 ' + (isOpen ? '' : 'md:hidden')}>
-                    <span className="block text-sm font-medium truncate">{currentUser.name}</span>
-                    <span className="block text-xs text-muted-foreground">Admin</span>
-                </span>
-            </div>
-            <button
-                type="button"
-                onClick={function askToLogOut() {
-                    setIsConfirmingLogout(true);
-                }}
-                aria-label="Log out"
-                className="h-9 rounded-control bg-muted text-sm font-medium text-foreground whitespace-nowrap flex items-center justify-center"
-            >
-                <span className={isOpen ? '' : 'md:hidden'}>Log out</span>
-                <span className={isOpen ? 'hidden' : 'hidden md:inline'}><LogoutIcon size={LOGO_ICON_SIZE} /></span>
-            </button>
+        <div className="px-1">
+            <ProfileMenu
+                user={currentUser}
+                opensTowards={isPhoneMenuOpen ? 'below' : 'right'}
+                showName={isOpen || isPhoneMenuOpen}
+                subtitle="Admin"
+            />
         </div>
     );
 
@@ -107,7 +94,7 @@ function AdminLayout({ children }) {
         <div className="min-h-screen md:flex">
             <nav
                 aria-label="Admin menu"
-                className={'hidden md:flex sticky top-0 h-screen shrink-0 flex-col gap-1 p-3 bg-background border-r border-border overflow-hidden side-menu-width ' + (isOpen ? 'w-[232px]' : 'w-16')}
+                className={'hidden md:flex sticky top-0 z-30 h-screen shrink-0 flex-col gap-1 p-3 bg-background border-r border-border side-menu-width ' + (isOpen ? 'w-[232px]' : 'w-16')}
             >
                 <div className="flex items-center justify-between gap-2 h-11 mb-3">
                     <Link to="/" aria-label="Airlax map" className="flex items-center gap-2.5 font-semibold">
@@ -171,13 +158,6 @@ function AdminLayout({ children }) {
                 {children}
             </div>
 
-            {isConfirmingLogout ? (
-                <LogoutConfirm
-                    onClose={function closeConfirm() {
-                        setIsConfirmingLogout(false);
-                    }}
-                />
-            ) : null}
         </div>
     );
 }

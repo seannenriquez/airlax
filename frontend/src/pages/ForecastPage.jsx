@@ -4,17 +4,19 @@ import AppLayout from '../components/AppLayout.jsx';
 import CitySearch from '../components/CitySearch.jsx';
 import SavePlaceButton from '../components/SavePlaceButton.jsx';
 import StatusMessage from '../components/StatusMessage.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { SkeletonCards, SkeletonTable } from '../components/Skeleton.jsx';
+import HourlyForecast from '../components/HourlyForecast.jsx';
 import { WeatherIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import { getCities, getCityForecast } from '../api/cities.js';
 import { pickStartingCity } from '../logic/cities.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { findAqiLevel } from '../logic/aqi.js';
-import { formatDayName, formatTime } from '../logic/dates.js';
+import { formatDayName } from '../logic/dates.js';
 import DataSourceNote from '../components/DataSourceNote.jsx';
 import { WEATHER_LABELS } from '../constants/options.js';
 
-const HOUR_WEATHER_ICON_SIZE = 26;
 const DAY_WEATHER_ICON_SIZE = 24;
 
 function ForecastPage() {
@@ -132,14 +134,22 @@ function ForecastPage() {
                     ) : null}
                 </div>
 
-                {isLoadingCities ? <StatusMessage kind="loading">Loading cities…</StatusMessage> : null}
+                {isLoadingCities ? (
+                    <>
+                        <SkeletonCards label="Loading the forecast" />
+                        <SkeletonTable label="Loading the next 4 days" rowCount={4} />
+                    </>
+                ) : null}
                 {citiesError !== '' ? <StatusMessage kind="error">{citiesError}</StatusMessage> : null}
                 {!isLoadingCities && citiesError === '' && cities.length === 0 ? (
-                    <StatusMessage kind="empty">No cities are being tracked yet.</StatusMessage>
+                    <EmptyState message="No cities are being tracked yet." />
                 ) : null}
 
                 {isLoadingForecast ? (
-                    <StatusMessage kind="loading">Loading the forecast for {selectedCity.name}…</StatusMessage>
+                    <>
+                        <SkeletonCards label={'Loading the forecast for ' + selectedCity.name} />
+                        <SkeletonTable label="Loading the next 4 days" rowCount={4} />
+                    </>
                 ) : null}
                 {forecastError !== '' ? <StatusMessage kind="error">{forecastError}</StatusMessage> : null}
 
@@ -150,28 +160,7 @@ function ForecastPage() {
                             {forecast.hours.length === 0 ? (
                                 <p className="mt-3 text-sm text-muted-foreground">No hourly forecast yet for {selectedCity.name}.</p>
                             ) : (
-                                <div className="flex gap-2 overflow-x-auto mt-3.5 pb-1">
-                                    {forecast.hours.map(function renderHour(hour, index) {
-                                        const isCurrentHour = index === 0;
-
-                                        return (
-                                            <div
-                                                key={hour.id}
-                                                className={'flex-[1_0_76px] rounded-control px-1.5 py-3 flex flex-col items-center gap-2 border ' + (isCurrentHour ? 'border-primary bg-muted-subtle' : 'border-border bg-background')}
-                                            >
-                                                <span className={'text-xs text-muted-foreground tabular-nums ' + (isCurrentHour ? 'font-semibold' : '')}>
-                                                    {isCurrentHour ? 'Now' : formatTime(hour.forecast_for)}
-                                                </span>
-                                                <span className="text-foreground" title={WEATHER_LABELS[hour.weather]}>
-                                                    <WeatherIcon weather={hour.weather} size={HOUR_WEATHER_ICON_SIZE} />
-                                                </span>
-                                                <span className="text-lg font-medium tabular-nums">{Math.round(hour.temperature)}°</span>
-                                                <span className="text-xs text-muted-foreground tabular-nums">{hour.rain_chance}% rain</span>
-                                                <span className="px-1.5 py-px rounded-tag bg-muted text-xs tabular-nums whitespace-nowrap">AQI {hour.aqi}</span>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
+                                <HourlyForecast key={selectedCity.id} hours={forecast.hours} />
                             )}
                         </section>
 
@@ -224,6 +213,9 @@ function ForecastPage() {
                                 </table>
                             )}
                         </section>
+                        <p className="text-xs text-muted-foreground">
+                            Weather and air quality data: <a href="https://open-meteo.com/" className="underline">Open-Meteo</a> (CAMS)
+                        </p>
                     </>
                 ) : null}
             </main>

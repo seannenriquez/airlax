@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Popup from './Popup.jsx';
 import StatusMessage from './StatusMessage.jsx';
+import { SkeletonPanel } from './Skeleton.jsx';
 import { getAdvisoryHistory } from '../api/admin.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { formatDateTime } from '../logic/dates.js';
@@ -31,7 +32,7 @@ function HistoryPopup({ advisory, onClose }) {
                 <h2 id="history-title" className="text-[17px] font-semibold">History</h2>
                 <p className="mt-1 text-sm text-muted-foreground break-words">{advisory.title}</p>
             </div>
-            {historyResult === null ? <StatusMessage kind="loading">Loading history…</StatusMessage> : null}
+            {historyResult === null ? <SkeletonPanel label="Loading history" lineCount={4} /> : null}
             {historyResult !== null && historyResult.errorMessage !== '' ? (
                 <StatusMessage kind="error">{historyResult.errorMessage}</StatusMessage>
             ) : null}

@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import CurrentUserContext from '../logic/currentUserContext.js';
-import StatusMessage from './StatusMessage.jsx';
+import { SkeletonPanel } from './Skeleton.jsx';
 
 const ADMIN_ROLE = 'admin';
 
@@ -11,8 +11,8 @@ function AdminRoute({ children }) {
 
     if (isCheckingUser) {
         return (
-            <main className="p-6">
-                <StatusMessage kind="loading">Checking your account…</StatusMessage>
+            <main className="p-6 max-w-3xl">
+                <SkeletonPanel label="Checking your account" lineCount={4} />
             </main>
         );
     }

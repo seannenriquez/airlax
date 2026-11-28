@@ -25,7 +25,7 @@ function CitySearch({ cities, onPickCity }) {
     }
 
     return (
-        <div className="relative w-full max-w-[320px]">
+        <div className="relative w-full md:max-w-[320px]">
             <label>
                 <span className="sr-only">Search a city</span>
                 <input

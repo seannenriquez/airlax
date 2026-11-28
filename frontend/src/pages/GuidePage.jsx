@@ -1,15 +1,15 @@
 import AppLayout from '../components/AppLayout.jsx';
-import AqiScaleBar from '../components/AqiScaleBar.jsx';
+import ScaleBar from '../components/ScaleBar.jsx';
 import { AQI_LEVELS } from '../constants/aqiLevels.js';
 
 function GuidePage() {
     return (
         <AppLayout>
             <main className="px-4 py-5 md:px-10 md:py-8 flex flex-col gap-5">
-                <h1 className="sr-only md:not-sr-only text-[28px] font-semibold">AQI guide</h1>
+                <h1 className="text-[22px] md:text-[28px] font-semibold">AQI guide</h1>
 
                 <section className="border border-border rounded-panel p-4 md:p-5" aria-label="US AQI scale">
-                    <AqiScaleBar showNumbers={false} />
+                    <ScaleBar levels={AQI_LEVELS} gradientClassName="aqi-scale-gradient" showNumbers={false} />
                     <div className="grid grid-cols-3 gap-x-2 gap-y-3 mt-3 text-xs md:grid-cols-6 md:gap-y-0 md:mt-2">
                         {AQI_LEVELS.map(function renderLevel(level) {
                             return (

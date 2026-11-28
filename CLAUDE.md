@@ -108,7 +108,7 @@ Stack: Laravel API with Sanctum, React (Vite) in frontend/src mounted by one Bla
 - Big success banners above tables.
 - Small description lines under page, card or form titles. A title stands alone.
 - The middle dot character (·) to separate information. Use spacing (a flex row with a gap) instead.
-- Shadows of any kind (drop or inset) and gradients, except the one AQI scale gradient.
+- Shadows of any kind (drop or inset) and gradients, except the AQI scale and temperature scale gradients.
 
 ## Do
 - Concentric radii: inner radius = outer radius minus padding (panels 10, buttons and fields 8, small items 6, tags 4).
@@ -145,6 +145,7 @@ Put these in main.css as Tailwind theme tokens and in constants/ where JavaScrip
 - avatar #D4D4D8 (the one grey avatar circle)
 - overlay rgba(9, 9, 11, 0.4) (popup backdrop)
 - aqi-scale-start #2563EB and aqi-scale-end #CA8A04 (the AQI scale only)
+- temperature-scale-start #0284C7, temperature-scale-middle #CA8A04 and temperature-scale-end #DC2626 (the temperature scale only: Cool 16-23, Comfortable 24-27, Warm 28-31, Hot 32-35, Very hot 36+)
 
 ## Type and sizes
 - Font Inter 400, 500, 600. Numbers in stats and tables use tabular figures.

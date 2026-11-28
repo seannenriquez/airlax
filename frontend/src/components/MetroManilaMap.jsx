@@ -24,10 +24,6 @@ function getMarkerLabel(city, layer) {
         return Math.round(reading.temperature) + '°';
     }
 
-    if (layer === 'wind') {
-        return String(Math.round(reading.wind_speed));
-    }
-
     return String(reading.aqi);
 }
 
@@ -37,10 +33,6 @@ function getMarkerDescription(city, layer) {
 
     if (layer === 'temperature') {
         return city.name + ', ' + label + 'C';
-    }
-
-    if (layer === 'wind') {
-        return city.name + ', wind ' + label + ' km/h';
     }
 
     return city.name + ', AQI ' + label;

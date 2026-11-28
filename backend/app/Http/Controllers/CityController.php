@@ -66,6 +66,9 @@ class CityController extends Controller
                 ->orderBy('recorded_at')
                 ->get([
                     'aqi',
+                    'temperature',
+                    'humidity',
+                    'wind_speed',
                     'recorded_at',
                 ]);
 

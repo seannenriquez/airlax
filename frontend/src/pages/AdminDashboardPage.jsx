@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout.jsx';
 import StatusMessage from '../components/StatusMessage.jsx';
+import { SkeletonCountCards } from '../components/Skeleton.jsx';
 import { getAdminSummary } from '../api/admin.js';
 import { getErrorMessage } from '../logic/errors.js';
+
+const DASHBOARD_CARD_COUNT = 5;
 
 function AdminDashboardPage() {
     const [summaryResult, setSummaryResult] = useState(null);
@@ -63,7 +66,7 @@ function AdminDashboardPage() {
         <AdminLayout>
             <main className="px-4 py-5 md:px-10 md:py-8 flex flex-col gap-5">
                 <h1 className="sr-only md:not-sr-only text-[28px] font-semibold">Dashboard</h1>
-                {summaryResult === null ? <StatusMessage kind="loading">Loading counts…</StatusMessage> : null}
+                {summaryResult === null ? <SkeletonCountCards label="Loading counts" cardCount={DASHBOARD_CARD_COUNT} /> : null}
                 {summaryResult !== null && summaryResult.errorMessage !== '' ? (
                     <StatusMessage kind="error">{summaryResult.errorMessage}</StatusMessage>
                 ) : null}

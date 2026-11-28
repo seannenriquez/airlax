@@ -71,7 +71,7 @@ class FetchReadings extends Command
             DB::beginTransaction();
 
             try {
-                $this->saveRecentHistory($city, $airQuality);
+                $this->saveRecentHistory($city, $airQuality, $weather);
                 $reading = $this->saveReading($city, $airQuality, $weather);
                 $forecastCount = $this->saveForecasts($city, $airQuality, $weather);
 
@@ -133,11 +133,17 @@ class FetchReadings extends Command
         return $reading;
     }
 
-    // Fill in the past 24 hours of AQI that are not saved yet
-    private function saveRecentHistory(City $city, array $airQuality): void
+    // Save the past 24 hours of AQI and weather
+    private function saveRecentHistory(City $city, array $airQuality, array $weather): void
     {
         $currentHour = Carbon::parse($airQuality['current']['time'], self::TIMEZONE)->startOfHour();
         $oldestHour = $currentHour->copy()->subHours(self::HOURS_OF_HISTORY);
+
+        $weatherIndexByTime = [];
+
+        foreach ($weather['hourly']['time'] as $index => $time) {
+            $weatherIndexByTime[$time] = $index;
+        }
 
         foreach ($airQuality['hourly']['time'] as $index => $time) {
             $recordedAt = Carbon::parse($time, self::TIMEZONE);
@@ -147,21 +153,29 @@ class FetchReadings extends Command
                 continue;
             }
 
-            $alreadySaved = Reading::where('city_id', $city->id)
+            $reading = Reading::where('city_id', $city->id)
                 ->where('recorded_at', $recordedAt)
-                ->exists();
+                ->first();
 
-            if ($alreadySaved) {
-                continue;
+            if ($reading === null) {
+                $reading = new Reading();
+                $reading->city_id = $city->id;
+                $reading->recorded_at = $recordedAt;
             }
 
-            Reading::create([
-                'city_id' => $city->id,
-                'aqi' => $aqi,
-                'category' => AqiScale::levelName($aqi),
-                'source' => self::SOURCE,
-                'recorded_at' => $recordedAt,
-            ]);
+            $reading->aqi = $aqi;
+            $reading->category = AqiScale::levelName($aqi);
+            $reading->source = self::SOURCE;
+
+            if (array_key_exists($time, $weatherIndexByTime)) {
+                $weatherIndex = $weatherIndexByTime[$time];
+                $reading->temperature = $weather['hourly']['temperature_2m'][$weatherIndex];
+                $reading->humidity = $weather['hourly']['relative_humidity_2m'][$weatherIndex];
+                $reading->wind_speed = $weather['hourly']['wind_speed_10m'][$weatherIndex];
+                $reading->rain_chance = $weather['hourly']['precipitation_probability'][$weatherIndex];
+            }
+
+            $reading->save();
         }
     }
 

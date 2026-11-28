@@ -19,6 +19,9 @@
     --color-overlay: rgba(9, 9, 11, 0.4);
     --color-aqi-scale-start: #2563EB;
     --color-aqi-scale-end: #CA8A04;
+    --color-temperature-scale-start: #0284C7;
+    --color-temperature-scale-middle: #CA8A04;
+    --color-temperature-scale-end: #DC2626;
 
     --radius-panel: 10px;
     --radius-control: 8px;
@@ -69,6 +72,10 @@
 
 .aqi-scale-gradient {
     background-image: linear-gradient(90deg, var(--color-aqi-scale-start), var(--color-aqi-scale-end));
+}
+
+.temperature-scale-gradient {
+    background-image: linear-gradient(90deg, var(--color-temperature-scale-start), var(--color-temperature-scale-middle), var(--color-temperature-scale-end));
 }
 
 .side-menu-width {
