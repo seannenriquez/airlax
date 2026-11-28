@@ -95,8 +95,10 @@ function ForgotPasswordPage() {
             <AuthCard titleId="updated-title" onSubmit={function goToLogin() {
                 navigate('/login');
             }}>
-                <SuccessMark />
-                <h1 id="updated-title" className="text-[22px] font-semibold">Password updated.</h1>
+                <div className="flex flex-col items-center gap-4 text-center">
+                    <SuccessMark />
+                    <h1 id="updated-title" className="text-[22px] font-semibold">Password updated.</h1>
+                </div>
                 <DetailList
                     rows={[
                         {

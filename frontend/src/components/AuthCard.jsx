@@ -10,7 +10,7 @@ function AuthCard({ title, titleId, onSubmit, children }) {
     }
 
     return (
-        <main className="min-h-screen bg-muted-subtle px-4 py-10 md:px-6 md:py-16 flex justify-center items-start">
+        <main className="min-h-screen bg-muted-subtle px-4 py-10 md:px-6 md:py-16 flex justify-center items-center">
             <form
                 onSubmit={handleSubmit}
                 noValidate

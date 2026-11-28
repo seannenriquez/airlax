@@ -21,6 +21,8 @@ class CityController extends Controller
 
     private const MIDDAY_HOUR = 12;
 
+    private const STALE_AFTER_HOURS = 3;
+
     // Public
 
     // All active cities with their latest reading
@@ -53,17 +55,20 @@ class CityController extends Controller
             ], 404);
         }
 
-        $recentReadings = $city->readings()
-            ->orderByDesc('recorded_at')
-            ->limit(self::HOURS_OF_HISTORY)
-            ->get([
-                'aqi',
-                'recorded_at',
-            ]);
-
+        $recentReadings = collect();
         $advisory = null;
 
         if ($city->latestReading !== null) {
+            $oldestTime = $city->latestReading->recorded_at->copy()->subHours(self::HOURS_OF_HISTORY);
+
+            $recentReadings = $city->readings()
+                ->where('recorded_at', '>', $oldestTime)
+                ->orderBy('recorded_at')
+                ->get([
+                    'aqi',
+                    'recorded_at',
+                ]);
+
             $advisory = $this->findAdvisoryFor($city->latestReading->aqi);
         }
 
@@ -72,8 +77,9 @@ class CityController extends Controller
             'message' => 'Air quality for ' . $city->name . '.',
             'data' => [
                 'city' => $city,
-                'readings' => $recentReadings->reverse()->values(),
+                'readings' => $recentReadings,
                 'advisory' => $advisory,
+                'is_stale' => $this->isStale($city),
             ],
         ], 200);
     }
@@ -123,8 +129,19 @@ class CityController extends Controller
                 'city' => $city,
                 'hours' => $hourlyForecasts,
                 'days' => $this->summariseDays($forecastsForDays),
+                'is_stale' => $this->isStale($city),
             ],
         ], 200);
+    }
+
+    // Is the latest reading too old to be live
+    private function isStale(City $city): bool
+    {
+        if ($city->latestReading === null) {
+            return true;
+        }
+
+        return $city->latestReading->recorded_at->lessThan(now()->subHours(self::STALE_AFTER_HOURS));
     }
 
     // Advisory that covers an AQI number

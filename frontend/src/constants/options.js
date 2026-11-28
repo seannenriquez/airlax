@@ -7,6 +7,11 @@ export const HIGHEST_ALERT_ABOVE = 500;
 export const SHORTEST_PLACE_NAME = 2;
 export const LONGEST_PLACE_NAME = 60;
 
+export const DATA_SOURCE_LABELS = {
+    'open-meteo': 'Estimated by Open-Meteo (CAMS)',
+    sample: 'Sample data',
+};
+
 export const ROLE_OPTIONS = [
     {
         value: 'admin',

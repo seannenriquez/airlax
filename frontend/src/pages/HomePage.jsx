@@ -12,13 +12,11 @@ import CurrentUserContext from '../logic/currentUserContext.js';
 import { getCities, getCity } from '../api/cities.js';
 import { pickStartingCity } from '../logic/cities.js';
 import { getErrorMessage } from '../logic/errors.js';
-import { formatDateTime } from '../logic/dates.js';
+import DataSourceNote from '../components/DataSourceNote.jsx';
 import { MAP_LAYERS } from '../constants/options.js';
+import { LARGEST_ZOOM, SMALLEST_ZOOM, STARTING_ZOOM } from '../constants/map.js';
 
-const SMALLEST_ZOOM = 1;
-const LARGEST_ZOOM = 2.2;
-const ZOOM_STEP = 0.4;
-const ZOOM_DECIMALS = 1;
+const ZOOM_STEP = 1;
 const COORDINATE_DECIMALS = 4;
 const ZOOM_ICON_SIZE = 18;
 
@@ -37,7 +35,7 @@ function HomePage() {
     });
 
     const [mapLayer, setMapLayer] = useState('aqi');
-    const [zoom, setZoom] = useState(SMALLEST_ZOOM);
+    const [zoom, setZoom] = useState(STARTING_ZOOM);
 
     let homeCityId = null;
 
@@ -106,12 +104,12 @@ function HomePage() {
 
     function zoomIn() {
         const nextZoom = Math.min(LARGEST_ZOOM, zoom + ZOOM_STEP);
-        setZoom(Number(nextZoom.toFixed(ZOOM_DECIMALS)));
+        setZoom(nextZoom);
     }
 
     function zoomOut() {
         const nextZoom = Math.max(SMALLEST_ZOOM, zoom - ZOOM_STEP);
-        setZoom(Number(nextZoom.toFixed(ZOOM_DECIMALS)));
+        setZoom(nextZoom);
     }
 
     const isResultForSelected = selectedCityId !== null && cityResult.cityId === selectedCityId;
@@ -138,7 +136,7 @@ function HomePage() {
                         <CitySearch cities={cities} onPickCity={pickCity} />
                     </div>
 
-                    <div className="relative mx-auto w-full max-w-[460px] aspect-[460/640] border border-border rounded-panel overflow-hidden bg-background lg:absolute lg:top-6 lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:w-auto lg:max-w-[calc(100%-48px)]">
+                    <div className="relative isolate w-full h-[420px] border border-border rounded-panel overflow-hidden bg-muted-subtle lg:absolute lg:inset-0 lg:h-auto lg:border-0 lg:rounded-none">
                         {isLoadingCities ? (
                             <div className="absolute inset-0 flex items-center justify-center">
                                 <StatusMessage kind="loading">Loading the map…</StatusMessage>
@@ -149,6 +147,7 @@ function HomePage() {
                                 selectedCityId={selectedCityId}
                                 layer={mapLayer}
                                 zoom={zoom}
+                                onZoomChange={setZoom}
                                 onPickCity={pickCity}
                             />
                         )}
@@ -209,8 +208,8 @@ function HomePage() {
                     <div>
                         <h1 className="sr-only md:not-sr-only text-[22px] font-semibold">Weather Air Advisory</h1>
                         {latestReading !== null ? (
-                            <div className="md:mt-1 text-[13px] text-muted-foreground tabular-nums">
-                                Updated {formatDateTime(latestReading.recorded_at)}
+                            <div className="md:mt-1">
+                                <DataSourceNote reading={latestReading} isStale={cityDetails.is_stale} />
                             </div>
                         ) : null}
                         {cities.length > 0 ? (

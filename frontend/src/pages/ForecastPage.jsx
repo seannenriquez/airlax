@@ -10,7 +10,8 @@ import { getCities, getCityForecast } from '../api/cities.js';
 import { pickStartingCity } from '../logic/cities.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { findAqiLevel } from '../logic/aqi.js';
-import { formatDateTime, formatDayName, formatTime } from '../logic/dates.js';
+import { formatDayName, formatTime } from '../logic/dates.js';
+import DataSourceNote from '../components/DataSourceNote.jsx';
 import { WEATHER_LABELS } from '../constants/options.js';
 
 const HOUR_WEATHER_ICON_SIZE = 26;
@@ -118,8 +119,8 @@ function ForecastPage() {
                     <div>
                         <h1 className="text-[22px] md:text-[28px] font-semibold">{pageTitle}</h1>
                         {latestReading !== null ? (
-                            <div className="mt-1 text-[13px] text-muted-foreground tabular-nums">
-                                Updated {formatDateTime(latestReading.recorded_at)}
+                            <div className="mt-1">
+                                <DataSourceNote reading={latestReading} isStale={forecast.is_stale} />
                             </div>
                         ) : null}
                     </div>

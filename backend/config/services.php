@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'open_meteo' => [
+        'air_quality_url' => env('OPEN_METEO_AIR_QUALITY_URL', 'https://air-quality-api.open-meteo.com/v1/air-quality'),
+        'weather_url' => env('OPEN_METEO_WEATHER_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'timeout_seconds' => env('OPEN_METEO_TIMEOUT_SECONDS', 20),
+    ],
+
 ];

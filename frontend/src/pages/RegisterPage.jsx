@@ -139,8 +139,10 @@ function RegisterPage() {
             <AuthCard titleId="created-title" onSubmit={function finish() {
                 navigate('/');
             }}>
-                <SuccessMark />
-                <h1 id="created-title" className="text-[22px] font-semibold">Account created.</h1>
+                <div className="flex flex-col items-center gap-4 text-center">
+                    <SuccessMark />
+                    <h1 id="created-title" className="text-[22px] font-semibold">Account created.</h1>
+                </div>
                 <DetailList
                     rows={[
                         {

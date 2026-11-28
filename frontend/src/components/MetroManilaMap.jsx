@@ -1,24 +1,16 @@
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
 import {
-    BAY_WATER_PATH,
-    COASTLINE_PATH,
-    LAKE_SHORE_PATH,
-    LAKE_WATER_PATH,
-    MAP_HEIGHT,
-    MAP_WIDTH,
-    RIVER_PATH,
-    getLeftPercent,
-    getTopPercent,
-} from '../logic/mapProjection.js';
-import { MAP_COASTLINE_COLOR, MAP_LABEL_COLOR, MAP_RIVER_COLOR, MAP_WATER_COLOR } from '../constants/colors.js';
-
-const BAY_LABEL_X = 40;
-const BAY_LABEL_Y = 330;
-const LAKE_LABEL_X = 330;
-const LAKE_LABEL_Y = 560;
-const MAP_LABEL_SIZE = 10;
-const MAP_LABEL_SPACING = 2;
-const RIVER_WIDTH = 3;
-const COASTLINE_WIDTH = 1;
+    LARGEST_ZOOM,
+    MAP_ATTRIBUTION,
+    MAP_TILE_URL,
+    MARKER_SIZE,
+    METRO_MANILA_CENTER,
+    SELECTED_MARKER_LAYER,
+    SELECTED_MARKER_SIZE,
+    SMALLEST_ZOOM,
+    STARTING_ZOOM,
+} from '../constants/map.js';
 
 // Text shown on a city marker
 function getMarkerLabel(city, layer) {
@@ -54,69 +46,96 @@ function getMarkerDescription(city, layer) {
     return city.name + ', AQI ' + label;
 }
 
-function MetroManilaMap({ cities, selectedCityId, layer, zoom, onPickCity }) {
-    let zoomOrigin = 'center';
+function MetroManilaMap({ cities, selectedCityId, layer, zoom, onPickCity, onZoomChange }) {
+    const containerRef = useRef(null);
+    const mapRef = useRef(null);
+    const markerLayerRef = useRef(null);
 
-    for (const city of cities) {
-        if (city.id === selectedCityId) {
-            zoomOrigin = getLeftPercent(city.longitude) + '% ' + getTopPercent(city.latitude) + '%';
+    // Create the map once
+    useEffect(function createMap() {
+        const map = L.map(containerRef.current, {
+            center: METRO_MANILA_CENTER,
+            zoom: STARTING_ZOOM,
+            minZoom: SMALLEST_ZOOM,
+            maxZoom: LARGEST_ZOOM,
+            zoomControl: false,
+        });
+
+        L.tileLayer(MAP_TILE_URL, {
+            attribution: MAP_ATTRIBUTION,
+            maxZoom: LARGEST_ZOOM,
+            className: 'grey-map-tiles',
+        }).addTo(map);
+
+        map.attributionControl.setPosition('topright');
+        markerLayerRef.current = L.layerGroup().addTo(map);
+        mapRef.current = map;
+
+        map.on('zoomend', function shareZoom() {
+            onZoomChange(map.getZoom());
+        });
+
+        return function removeMap() {
+            map.remove();
+            mapRef.current = null;
+        };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Draw the city markers
+    useEffect(function drawMarkers() {
+        const markerLayer = markerLayerRef.current;
+        markerLayer.clearLayers();
+
+        for (const city of cities) {
+            const isSelected = city.id === selectedCityId;
+            const markerSize = isSelected ? SELECTED_MARKER_SIZE : MARKER_SIZE;
+
+            const icon = L.divIcon({
+                className: isSelected ? 'city-marker city-marker-selected' : 'city-marker',
+                html: getMarkerLabel(city, layer),
+                iconSize: [markerSize, markerSize],
+            });
+
+            const marker = L.marker([city.latitude, city.longitude], {
+                icon: icon,
+                title: getMarkerDescription(city, layer),
+                alt: getMarkerDescription(city, layer),
+                keyboard: true,
+                zIndexOffset: isSelected ? SELECTED_MARKER_LAYER : 0,
+            });
+
+            marker.on('click', function pickThisCity() {
+                onPickCity(city);
+            });
+
+            marker.addTo(markerLayer);
         }
-    }
+    }, [cities, selectedCityId, layer, onPickCity]);
+
+    // Move to the chosen city
+    useEffect(function moveToCity() {
+        for (const city of cities) {
+            if (city.id === selectedCityId) {
+                mapRef.current.panTo([city.latitude, city.longitude]);
+            }
+        }
+    }, [cities, selectedCityId]);
+
+    // Follow the zoom buttons
+    useEffect(function followZoom() {
+        if (mapRef.current.getZoom() !== zoom) {
+            mapRef.current.setZoom(zoom);
+        }
+    }, [zoom]);
 
     return (
         <div
-            className="map-zoom absolute inset-0"
-            style={{
-                transform: 'scale(' + zoom + ')',
-                transformOrigin: zoomOrigin,
-            }}
-        >
-            <svg
-                viewBox={'0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT}
-                className="absolute inset-0 w-full h-full"
-                role="img"
-                aria-label="Map of Metro Manila with a reading for each city"
-            >
-                <path d={BAY_WATER_PATH} fill={MAP_WATER_COLOR} />
-                <path d={LAKE_WATER_PATH} fill={MAP_WATER_COLOR} />
-                <path d={COASTLINE_PATH} fill="none" stroke={MAP_COASTLINE_COLOR} strokeWidth={COASTLINE_WIDTH} />
-                <path d={LAKE_SHORE_PATH} fill="none" stroke={MAP_COASTLINE_COLOR} strokeWidth={COASTLINE_WIDTH} />
-                <path d={RIVER_PATH} fill="none" stroke={MAP_RIVER_COLOR} strokeWidth={RIVER_WIDTH} strokeLinecap="round" />
-                <text x={BAY_LABEL_X} y={BAY_LABEL_Y} fill={MAP_LABEL_COLOR} fontSize={MAP_LABEL_SIZE} letterSpacing={MAP_LABEL_SPACING}>
-                    MANILA BAY
-                </text>
-                <text x={LAKE_LABEL_X} y={LAKE_LABEL_Y} fill={MAP_LABEL_COLOR} fontSize={MAP_LABEL_SIZE} letterSpacing={MAP_LABEL_SPACING}>
-                    LAGUNA DE BAY
-                </text>
-            </svg>
-            {cities.map(function renderMarker(city) {
-                const isSelected = city.id === selectedCityId;
-                let markerClass = 'w-[34px] h-[34px] text-xs bg-background text-foreground border-avatar';
-
-                if (isSelected) {
-                    markerClass = 'w-14 h-14 text-xl bg-primary text-primary-foreground border-primary z-10';
-                }
-
-                return (
-                    <button
-                        key={city.id}
-                        type="button"
-                        onClick={function pickThisCity() {
-                            onPickCity(city);
-                        }}
-                        aria-label={getMarkerDescription(city, layer)}
-                        aria-pressed={isSelected}
-                        className={'absolute -translate-x-1/2 -translate-y-1/2 rounded-full border font-medium tabular-nums flex items-center justify-center ' + markerClass}
-                        style={{
-                            left: getLeftPercent(city.longitude) + '%',
-                            top: getTopPercent(city.latitude) + '%',
-                        }}
-                    >
-                        {getMarkerLabel(city, layer)}
-                    </button>
-                );
-            })}
-        </div>
+            ref={containerRef}
+            className="absolute inset-0"
+            role="region"
+            aria-label="Map of Metro Manila with a reading for each city"
+        />
     );
 }
 
