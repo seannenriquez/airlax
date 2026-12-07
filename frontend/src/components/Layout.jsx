@@ -28,7 +28,7 @@ const ADMIN_LINKS_IN_PUBLIC_MENU = [
 
 // Popover positions for the profile menu
 const POPOVER_PLACES = {
-    right: 'left-full bottom-0 ml-3',
+    above: 'bottom-full left-0 mb-2',
     below: 'top-full right-0 mt-2',
 };
 
@@ -137,20 +137,21 @@ function ProfileMenu({ user, opensTowards, showName, subtitle }) {
     }, [isOpen]);
 
     return (
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative min-w-0">
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-label={`Account menu for ${user.name}`}
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-3 text-left"
+                title={showName ? user.name : undefined}
+                className="w-full min-w-0 flex items-center gap-3 text-left"
             >
                 <span className="w-8 h-8 shrink-0 rounded-full bg-avatar text-foreground text-xs font-semibold flex items-center justify-center">
                     {getInitials(user.name)}
                 </span>
                 {showName && (
-                    <span className="min-w-0">
+                    <span className="flex-1 min-w-0">
                         <span className="block text-sm font-medium truncate">{user.name}</span>
                         {subtitle && <span className="block text-xs text-muted-foreground">{subtitle}</span>}
                     </span>
@@ -238,7 +239,7 @@ function SideMenu() {
                 <div className="flex-1" />
                 {currentUser ? (
                     <div className="px-1.5 py-1.5">
-                        <ProfileMenu user={currentUser} opensTowards="right" showName={isOpen} />
+                        <ProfileMenu user={currentUser} opensTowards="above" showName={isOpen} />
                     </div>
                 ) : (
                     <Link to="/login" aria-label="Log in" className="flex items-center gap-3 h-11 px-1.5 text-sm text-muted-foreground whitespace-nowrap">
