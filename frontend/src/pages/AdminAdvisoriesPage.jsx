@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import AdminLayout from '../components/AdminLayout.jsx';
-import AdminToolbar from '../components/AdminToolbar.jsx';
-import AdminRecords from '../components/AdminRecords.jsx';
-import RecordPopup from '../components/RecordPopup.jsx';
-import HistoryPopup from '../components/HistoryPopup.jsx';
+import { AdminLayout } from '../components/Layout.jsx';
+import { HistoryPopup, RecordPopup, RecordsTable, RecordsToolbar } from '../components/Records.jsx';
 import { HistoryIcon } from '../components/Icons.jsx';
 import { ADVISORIES_PATH, createRecord, updateRecord } from '../api/admin.js';
 import { useAdminList } from '../logic/useAdminList.js';
@@ -18,35 +15,17 @@ const LONGEST_TITLE = 150;
 const SHORTEST_ADVICE = 10;
 const LONGEST_ADVICE = 1000;
 const WHOLE_NUMBER_PATTERN = /^[0-9]+$/;
+const EMPTY_ADVISORY = { title: '', aqi_min: '', aqi_max: '', advice: '' };
 
 const ADVISORY_FIELDS = [
-    {
-        name: 'title',
-        label: 'Title',
-        type: 'text',
-    },
-    {
-        name: 'aqi_min',
-        label: 'AQI from',
-        type: 'number',
-        inputMode: 'numeric',
-    },
-    {
-        name: 'aqi_max',
-        label: 'AQI to',
-        type: 'number',
-        inputMode: 'numeric',
-    },
-    {
-        name: 'advice',
-        label: 'Advice',
-        type: 'textarea',
-        placeholder: 'One action per line',
-    },
+    { name: 'title', label: 'Title', type: 'text' },
+    { name: 'aqi_min', label: 'AQI from', type: 'number', inputMode: 'numeric' },
+    { name: 'aqi_max', label: 'AQI to', type: 'number', inputMode: 'numeric' },
+    { name: 'advice', label: 'Advice', type: 'textarea', placeholder: 'One action per line' },
 ];
 
 // Problems with an advisory before sending it
-function findAdvisoryErrors(values) {
+const findAdvisoryErrors = (values) => {
     const errors = {};
     const title = values.title.trim();
     const advice = values.advice.trim();
@@ -76,133 +55,71 @@ function findAdvisoryErrors(values) {
     }
 
     return errors;
-}
+};
 
 // Form values for an advisory
-function buildAdvisoryValues(advisory) {
-    if (advisory === null) {
-        return {
-            title: '',
-            aqi_min: '',
-            aqi_max: '',
-            advice: '',
-        };
-    }
+const buildAdvisoryValues = (advisory) => (advisory
+    ? { title: advisory.title, aqi_min: String(advisory.aqi_min), aqi_max: String(advisory.aqi_max), advice: advisory.advice }
+    : EMPTY_ADVISORY);
+
+const COLUMNS = [
+    { label: 'Advisory', render: (advisory) => advisory.title },
+    { label: 'AQI range', render: ({ aqi_min, aqi_max }) => `${aqi_min}–${aqi_max}` },
+    { label: 'Created', render: (advisory) => formatDateTime(advisory.created_at) },
+    { label: 'Updated', render: (advisory) => formatDateTime(advisory.updated_at) },
+    { label: 'Last change', render: (advisory) => advisory.updater?.name ?? '—' },
+];
+
+const getPhoneRow = (advisory) => {
+    const changedBy = advisory.updater ? ` by ${formatShortName(advisory.updater.name)}` : '';
 
     return {
         title: advisory.title,
-        aqi_min: String(advisory.aqi_min),
-        aqi_max: String(advisory.aqi_max),
-        advice: advisory.advice,
+        tag: findAqiLevel(advisory.aqi_min).name,
+        detail: `AQI ${advisory.aqi_min}–${advisory.aqi_max}`,
+        updatedLine: `Updated ${formatDate(advisory.updated_at)}${changedBy}`,
     };
-}
+};
 
 function AdminAdvisoriesPage() {
     const list = useAdminList(ADVISORIES_PATH, null);
     const [openAdvisory, setOpenAdvisory] = useState(undefined);
     const [historyAdvisory, setHistoryAdvisory] = useState(null);
 
-    async function saveAdvisory(values) {
-        const details = {
-            title: values.title.trim(),
-            aqi_min: Number(values.aqi_min),
-            aqi_max: Number(values.aqi_max),
-            advice: values.advice.trim(),
-        };
+    const saveAdvisory = ({ title, aqi_min, aqi_max, advice }) => {
+        const details = { title: title.trim(), aqi_min: Number(aqi_min), aqi_max: Number(aqi_max), advice: advice.trim() };
+        return openAdvisory ? updateRecord(ADVISORIES_PATH, openAdvisory.id, details) : createRecord(ADVISORIES_PATH, details);
+    };
 
-        if (openAdvisory === null) {
-            return createRecord(ADVISORIES_PATH, details);
-        }
-
-        return updateRecord(ADVISORIES_PATH, openAdvisory.id, details);
-    }
-
-    const columns = [
-        {
-            label: 'Advisory',
-            render: function renderTitle(advisory) {
-                return advisory.title;
-            },
-        },
-        {
-            label: 'AQI range',
-            render: function renderRange(advisory) {
-                return advisory.aqi_min + '–' + advisory.aqi_max;
-            },
-        },
-        {
-            label: 'Created',
-            render: function renderCreated(advisory) {
-                return formatDateTime(advisory.created_at);
-            },
-        },
-        {
-            label: 'Updated',
-            render: function renderUpdated(advisory) {
-                return formatDateTime(advisory.updated_at);
-            },
-        },
-        {
-            label: 'Last change',
-            render: function renderLastChange(advisory) {
-                return advisory.updater ? advisory.updater.name : '—';
-            },
-        },
-    ];
+    // History button next to View, desktop only
+    const renderHistoryButton = (advisory) => (
+        <button
+            type="button"
+            onClick={() => setHistoryAdvisory(advisory)}
+            aria-label={`History of ${advisory.title}`}
+            className="hidden md:flex w-[34px] h-[34px] border border-border rounded-control items-center justify-center"
+        >
+            <HistoryIcon size={HISTORY_ICON_SIZE} />
+        </button>
+    );
 
     return (
         <AdminLayout>
             <main className="min-h-[calc(100vh-56px)] md:min-h-screen pb-24 md:px-10 md:py-8 flex flex-col gap-4 md:gap-5">
-                <AdminToolbar
-                    title="Advisories"
-                    list={list}
-                    searchLabel="Search advisories"
-                    addLabel="Add advisory"
-                    onAdd={function addAdvisory() {
-                        setOpenAdvisory(null);
-                    }}
-                />
-                <AdminRecords
+                <RecordsToolbar title="Advisories" list={list} searchLabel="Search advisories" addLabel="Add advisory" onAdd={() => setOpenAdvisory(null)} />
+                <RecordsTable
                     list={list}
                     basePath={ADVISORIES_PATH}
                     itemName="advisories"
-                    getRecordLabel={function label(advisory) {
-                        return advisory.title;
-                    }}
-                    columns={columns}
-                    getPhoneRow={function phoneRow(advisory) {
-                        let updatedLine = 'Updated ' + formatDate(advisory.updated_at);
-
-                        if (advisory.updater) {
-                            updatedLine = updatedLine + ' by ' + formatShortName(advisory.updater.name);
-                        }
-
-                        return {
-                            title: advisory.title,
-                            tag: findAqiLevel(advisory.aqi_min).name,
-                            detail: 'AQI ' + advisory.aqi_min + '–' + advisory.aqi_max,
-                            updatedLine: updatedLine,
-                        };
-                    }}
+                    getRecordLabel={(advisory) => advisory.title}
+                    columns={COLUMNS}
+                    getPhoneRow={getPhoneRow}
                     onView={setOpenAdvisory}
-                    renderExtraActions={function historyButton(advisory) {
-                        return (
-                            <button
-                                type="button"
-                                onClick={function openHistory() {
-                                    setHistoryAdvisory(advisory);
-                                }}
-                                aria-label={'History of ' + advisory.title}
-                                className="hidden md:flex w-[34px] h-[34px] border border-border rounded-control items-center justify-center"
-                            >
-                                <HistoryIcon size={HISTORY_ICON_SIZE} />
-                            </button>
-                        );
-                    }}
+                    renderExtraActions={renderHistoryButton}
                 />
             </main>
 
-            {openAdvisory !== undefined ? (
+            {openAdvisory !== undefined && (
                 <RecordPopup
                     recordName="Advisory"
                     record={openAdvisory}
@@ -210,21 +127,12 @@ function AdminAdvisoriesPage() {
                     startingValues={buildAdvisoryValues(openAdvisory)}
                     validate={findAdvisoryErrors}
                     onSave={saveAdvisory}
-                    onClose={function closeAdvisory() {
-                        setOpenAdvisory(undefined);
-                    }}
+                    onClose={() => setOpenAdvisory(undefined)}
                     onChanged={list.refresh}
                 />
-            ) : null}
+            )}
 
-            {historyAdvisory !== null ? (
-                <HistoryPopup
-                    advisory={historyAdvisory}
-                    onClose={function closeHistory() {
-                        setHistoryAdvisory(null);
-                    }}
-                />
-            ) : null}
+            {historyAdvisory && <HistoryPopup advisory={historyAdvisory} onClose={() => setHistoryAdvisory(null)} />}
         </AdminLayout>
     );
 }

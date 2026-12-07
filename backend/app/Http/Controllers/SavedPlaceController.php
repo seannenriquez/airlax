@@ -6,7 +6,9 @@ use App\Models\City;
 use App\Models\SavedPlace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SavedPlaceController extends Controller
 {
@@ -15,7 +17,6 @@ class SavedPlaceController extends Controller
     private const FIELD_LABELS = [
         'label' => 'Place name',
         'city_id' => 'City',
-        'alert_above' => 'Alert above',
     ];
 
     private const PLACE_RULES = [
@@ -30,12 +31,6 @@ class SavedPlaceController extends Controller
             'integer',
             'exists:cities,id,is_active,1,deleted_at,NULL',
         ],
-        'alert_above' => [
-            'required',
-            'integer',
-            'min:1',
-            'max:500',
-        ],
     ];
 
     private const PLACE_MESSAGES = [
@@ -44,10 +39,6 @@ class SavedPlaceController extends Controller
         'label.max' => 'Keep the place name under 60 characters.',
         'city_id.required' => 'Choose a city.',
         'city_id.exists' => 'Choose a city from the list.',
-        'alert_above.required' => 'Enter the AQI to alert you at.',
-        'alert_above.integer' => 'The alert AQI must be a whole number.',
-        'alert_above.min' => 'The alert AQI must be at least 1.',
-        'alert_above.max' => 'The alert AQI can be at most 500.',
     ];
 
     // User
@@ -110,6 +101,25 @@ class SavedPlaceController extends Controller
         ], 200);
     }
 
+    // Towns outside Metro Manila that I saved, for the map
+    public function getSavedTowns(): JsonResponse
+    {
+        $cityIds = SavedPlace::where('user_id', Auth::user()->id)->pluck('city_id');
+
+        $towns = City::with('latestReading')
+            ->whereIn('id', $cityIds)
+            ->where('is_featured', false)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => count($towns) . ' saved towns.',
+            'data' => $towns,
+        ], 200);
+    }
+
     // One saved place
     public function getSavedPlace(int $id): JsonResponse
     {
@@ -137,8 +147,95 @@ class SavedPlaceController extends Controller
             'user_id' => Auth::user()->id,
             'city_id' => $validatedData['city_id'],
             'label' => $validatedData['label'],
-            'alert_above' => $validatedData['alert_above'],
         ]);
+
+        $savedPlace->load('city.latestReading');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Place "' . $savedPlace->label . '" saved.',
+            'data' => $savedPlace,
+        ], 201);
+    }
+
+    // Save a town found with the search, adding it as a hidden city the first time
+    public function createSavedTown(Request $request): JsonResponse
+    {
+        $validatedData = $request->validate([
+            'label' => self::PLACE_RULES['label'],
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+            'province' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'latitude' => [
+                'required',
+                'numeric',
+                'between:4.5,21.5',
+            ],
+            'longitude' => [
+                'required',
+                'numeric',
+                'between:116,127',
+            ],
+        ], array_merge(self::PLACE_MESSAGES, [
+            'name.required' => 'Search for a town first.',
+            'latitude.required' => 'The town is missing its latitude.',
+            'latitude.between' => 'This town is outside the Philippines.',
+            'longitude.required' => 'The town is missing its longitude.',
+            'longitude.between' => 'This town is outside the Philippines.',
+        ]));
+
+        $townName = $validatedData['name'];
+        $province = str_replace('Province of ', '', $validatedData['province'] ?? '');
+
+        if ($province !== '' && $province !== $validatedData['name']) {
+            $townName = $validatedData['name'] . ', ' . $province;
+        }
+
+        $city = City::findNear((float) $validatedData['latitude'], (float) $validatedData['longitude']);
+        $isNewTown = false;
+
+        if ($city === null) {
+            $city = City::where('name', $townName)->first();
+        }
+
+        DB::beginTransaction();
+
+        try {
+            if ($city === null) {
+                $city = City::create([
+                    'name' => $townName,
+                    'latitude' => $validatedData['latitude'],
+                    'longitude' => $validatedData['longitude'],
+                    'is_active' => true,
+                    'is_featured' => false,
+                ]);
+                $isNewTown = true;
+            }
+
+            $savedPlace = SavedPlace::create([
+                'user_id' => Auth::user()->id,
+                'city_id' => $city->id,
+                'label' => $validatedData['label'],
+            ]);
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        if ($isNewTown) {
+            Artisan::call('airlax:fetch-readings', [
+                '--city' => $city->id,
+            ]);
+        }
 
         $savedPlace->load('city.latestReading');
 
@@ -162,7 +259,6 @@ class SavedPlaceController extends Controller
 
         $savedPlace->label = $validatedData['label'];
         $savedPlace->city_id = $validatedData['city_id'];
-        $savedPlace->alert_above = $validatedData['alert_above'];
 
         if (!$savedPlace->isDirty()) {
             return response()->json([

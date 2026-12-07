@@ -1,170 +1,121 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import AppLayout from '../components/AppLayout.jsx';
-import MetroManilaMap from '../components/MetroManilaMap.jsx';
-import CitySearch from '../components/CitySearch.jsx';
-import SavePlaceButton from '../components/SavePlaceButton.jsx';
-import AdvisoryCard from '../components/AdvisoryCard.jsx';
-import StatisticsCard from '../components/StatisticsCard.jsx';
-import StatusMessage from '../components/StatusMessage.jsx';
-import EmptyState from '../components/EmptyState.jsx';
-import { SkeletonBlock, SkeletonPanel, SkeletonStatistics } from '../components/Skeleton.jsx';
+import { AppLayout } from '../components/Layout.jsx';
+import { AdvisoryCard, CitySearch, DataSourceNote, MetroManilaMap, StatisticsCard } from '../components/AirQuality.jsx';
+import { SavePlaceButton } from '../components/Records.jsx';
+import { EmptyState, SkeletonBlock, SkeletonPanel, SkeletonStatistics, StatusMessage } from '../components/Feedback.jsx';
 import { MinusIcon, PlusIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import { getCities, getCity } from '../api/cities.js';
 import { getPlaceConditions } from '../api/places.js';
-import { buildPlaceAddress, buildPlaceQuery, readPlaceFromAddress } from '../logic/places.js';
+import { getSavedTowns } from '../api/savedPlaces.js';
 import { pickStartingCity } from '../logic/cities.js';
+import { buildPlaceAddress, buildPlaceQuery, readPlaceFromAddress } from '../logic/places.js';
 import { getErrorMessage } from '../logic/errors.js';
-import DataSourceNote from '../components/DataSourceNote.jsx';
 import { MAP_LAYERS } from '../constants/options.js';
 import { LARGEST_ZOOM, SMALLEST_ZOOM, STARTING_ZOOM } from '../constants/map.js';
 
-const ZOOM_STEP = 1;
-const SEARCHED_PLACE_OPTION = 'searched';
 const COORDINATE_DECIMALS = 4;
 const ZOOM_ICON_SIZE = 18;
+const SEARCHED_PLACE_OPTION = 'searched';
+const ZOOM_BUTTON = 'w-[34px] h-[34px] rounded-control border border-border bg-background text-foreground flex items-center justify-center disabled:text-disabled';
+
+// Advisory and Main Statistics, Main Statistics first on phones
+function AirQualityCards({ statistics, advisory }) {
+    return (
+        <div className="flex flex-col gap-4">
+            {statistics}
+            <div className="md:order-first">{advisory}</div>
+        </div>
+    );
+}
 
 function HomePage() {
     const { currentUser } = useContext(CurrentUserContext);
     const [searchParams, setSearchParams] = useSearchParams();
-
     const [cities, setCities] = useState([]);
     const [isLoadingCities, setIsLoadingCities] = useState(true);
     const [citiesError, setCitiesError] = useState('');
-
-    const [cityResult, setCityResult] = useState({
-        selectionKey: null,
-        details: null,
-        errorMessage: '',
-    });
-
+    const [result, setResult] = useState({ selectionKey: null, details: null, errorMessage: '' });
     const [mapLayer, setMapLayer] = useState('aqi');
     const [zoom, setZoom] = useState(STARTING_ZOOM);
+    const [savedTownsResult, setSavedTownsResult] = useState({ userId: null, towns: [] });
+    const [savedTownsVersion, setSavedTownsVersion] = useState(0);
 
-    let homeCityId = null;
-
-    if (currentUser !== null) {
-        homeCityId = currentUser.home_city_id;
-    }
-
-    const requestedCityId = Number(searchParams.get('city'));
-    const selectedCity = pickStartingCity(cities, requestedCityId, homeCityId);
-    const selectedCityId = selectedCity === null ? null : selectedCity.id;
+    const selectedCity = pickStartingCity(cities, Number(searchParams.get('city')), currentUser?.home_city_id);
     const searchedPlace = readPlaceFromAddress(searchParams);
-    let shownPlace = selectedCity;
-    let selectionKey = selectedCityId === null ? null : 'city:' + selectedCityId;
+    const shownPlace = searchedPlace ?? selectedCity;
 
-    if (searchedPlace !== null) {
-        shownPlace = searchedPlace;
-        selectionKey = 'place:' + searchedPlace.latitude + ',' + searchedPlace.longitude;
+    let selectionKey = selectedCity ? `city:${selectedCity.id}` : null;
+
+    if (searchedPlace) {
+        selectionKey = `place:${searchedPlace.latitude},${searchedPlace.longitude}`;
     }
 
     // Load cities
-    useEffect(function loadCities() {
+    useEffect(() => {
         getCities()
-            .then(function saveCities(loadedCities) {
-                setCities(loadedCities);
-            })
-            .catch(function showError(error) {
-                setCitiesError(getErrorMessage(error));
-            })
-            .finally(function stopLoading() {
-                setIsLoadingCities(false);
-            });
+            .then((loadedCities) => setCities(loadedCities))
+            .catch((error) => setCitiesError(getErrorMessage(error)))
+            .finally(() => setIsLoadingCities(false));
     }, []);
 
+    // Load the towns outside Metro Manila I saved
+    const currentUserId = currentUser?.id ?? null;
+
+    useEffect(() => {
+        if (currentUserId === null) {
+            return;
+        }
+
+        getSavedTowns()
+            .then((towns) => setSavedTownsResult({ userId: currentUserId, towns }))
+            .catch(() => setSavedTownsResult({ userId: currentUserId, towns: [] }));
+    }, [currentUserId, savedTownsVersion]);
+
+    const savedTowns = savedTownsResult.userId === currentUserId ? savedTownsResult.towns : [];
+
     // Load the chosen city or searched place
-    useEffect(function loadSelectedPlace() {
-        if (selectionKey === null) {
+    useEffect(() => {
+        if (!selectionKey) {
             return;
         }
 
         let isStillSelected = true;
-        let request;
-
-        if (searchedPlace !== null) {
-            request = getPlaceConditions(searchedPlace);
-        } else {
-            request = getCity(selectedCityId);
-        }
+        const request = searchedPlace ? getPlaceConditions(searchedPlace) : getCity(selectedCity.id);
 
         request
-            .then(function saveDetails(details) {
-                if (isStillSelected) {
-                    setCityResult({
-                        selectionKey: selectionKey,
-                        details: details,
-                        errorMessage: '',
-                    });
-                }
-            })
-            .catch(function showError(error) {
-                if (isStillSelected) {
-                    setCityResult({
-                        selectionKey: selectionKey,
-                        details: null,
-                        errorMessage: getErrorMessage(error),
-                    });
-                }
-            });
+            .then((details) => isStillSelected && setResult({ selectionKey, details, errorMessage: '' }))
+            .catch((error) => isStillSelected && setResult({ selectionKey, details: null, errorMessage: getErrorMessage(error) }));
 
-        return function forgetOldRequest() {
+        return () => {
             isStillSelected = false;
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionKey]);
 
-    function pickCity(city) {
-        setSearchParams({ city: String(city.id) });
-    }
+    const pickCity = (city) => setSearchParams({ city: String(city.id) });
+    const pickPlace = (place) => setSearchParams(buildPlaceAddress(place));
+    const pickTown = (town) => pickPlace({ name: town.name, province: '', latitude: town.latitude, longitude: town.longitude });
 
-    function pickPlace(place) {
-        setSearchParams(buildPlaceAddress(place));
-    }
-
-    function pickCityById(event) {
-        if (event.target.value === SEARCHED_PLACE_OPTION) {
-            return;
-        }
-
-        setSearchParams({ city: event.target.value });
-    }
-
-    function zoomIn() {
-        const nextZoom = Math.min(LARGEST_ZOOM, zoom + ZOOM_STEP);
-        setZoom(nextZoom);
-    }
-
-    function zoomOut() {
-        const nextZoom = Math.max(SMALLEST_ZOOM, zoom - ZOOM_STEP);
-        setZoom(nextZoom);
-    }
-
-    const isResultForSelected = selectionKey !== null && cityResult.selectionKey === selectionKey;
-    const isLoadingCity = selectionKey !== null && !isResultForSelected;
-    const hasDetailsForSelected = isResultForSelected && cityResult.details !== null;
-    let cityError = '';
-    let cityDetails = null;
-    let latestReading = null;
-
-    if (isResultForSelected) {
-        cityError = cityResult.errorMessage;
-    }
-
-    if (hasDetailsForSelected) {
-        cityDetails = cityResult.details;
-        latestReading = cityDetails.city.latest_reading;
-    }
+    const isResultForSelected = Boolean(selectionKey) && result.selectionKey === selectionKey;
+    const isLoadingPlace = Boolean(selectionKey) && !isResultForSelected;
+    const details = isResultForSelected ? result.details : null;
+    const placeError = isResultForSelected ? result.errorMessage : '';
+    const latestReading = details?.city.latest_reading ?? null;
 
     let forecastPath = '/forecast';
-    let placeOnMap = null;
 
-    if (searchedPlace !== null) {
-        forecastPath = '/forecast?' + buildPlaceQuery(searchedPlace);
-        placeOnMap = hasDetailsForSelected ? cityDetails.city : searchedPlace;
-    } else if (selectedCity !== null) {
-        forecastPath = '/forecast?city=' + selectedCity.id;
+    if (searchedPlace) {
+        forecastPath = `/forecast?${buildPlaceQuery(searchedPlace)}`;
+    } else if (selectedCity) {
+        forecastPath = `/forecast?city=${selectedCity.id}`;
+    }
+
+    let locationValue = selectedCity ? String(selectedCity.id) : '';
+
+    if (searchedPlace) {
+        locationValue = SEARCHED_PLACE_OPTION;
     }
 
     return (
@@ -184,60 +135,44 @@ function HomePage() {
                         ) : (
                             <MetroManilaMap
                                 cities={cities}
-                                selectedCityId={searchedPlace === null ? selectedCityId : null}
-                                searchedPlace={placeOnMap}
+                                savedTowns={savedTowns}
+                                selectedCityId={searchedPlace ? null : selectedCity?.id}
+                                searchedPlace={searchedPlace ? (details?.city ?? searchedPlace) : null}
                                 layer={mapLayer}
                                 zoom={zoom}
                                 onZoomChange={setZoom}
                                 onPickCity={pickCity}
+                                onPickTown={pickTown}
                             />
                         )}
                     </div>
 
                     <div className="relative z-20 mt-3 flex flex-wrap items-center justify-between gap-3 lg:absolute lg:bottom-6 lg:left-6 lg:right-6 lg:mt-0">
                         <div className="flex p-[3px] bg-background border border-border rounded-panel" role="group" aria-label="What the markers show">
-                            {MAP_LAYERS.map(function renderLayerButton(layer) {
-                                const isActive = layer.value === mapLayer;
-
-                                return (
-                                    <button
-                                        key={layer.value}
-                                        type="button"
-                                        onClick={function chooseLayer() {
-                                            setMapLayer(layer.value);
-                                        }}
-                                        aria-pressed={isActive}
-                                        className={'h-[34px] px-3.5 rounded-[7px] text-[13px] font-medium ' + (isActive ? 'bg-primary text-primary-foreground' : 'text-foreground')}
-                                    >
-                                        {layer.label}
-                                    </button>
-                                );
-                            })}
+                            {MAP_LAYERS.map((layer) => (
+                                <button
+                                    key={layer.value}
+                                    type="button"
+                                    onClick={() => setMapLayer(layer.value)}
+                                    aria-pressed={layer.value === mapLayer}
+                                    className={`h-[34px] px-3.5 rounded-[7px] text-[13px] font-medium ${layer.value === mapLayer ? 'bg-primary text-primary-foreground' : 'text-foreground'}`}
+                                >
+                                    {layer.label}
+                                </button>
+                            ))}
                         </div>
                         <div className="flex items-center gap-4 text-[13px] text-muted-foreground tabular-nums">
-                            {shownPlace !== null ? (
+                            {shownPlace && (
                                 <span className="flex gap-3.5">
                                     <span>Lat {shownPlace.latitude.toFixed(COORDINATE_DECIMALS)}</span>
                                     <span>Lon {shownPlace.longitude.toFixed(COORDINATE_DECIMALS)}</span>
                                 </span>
-                            ) : null}
+                            )}
                             <div className="flex gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={zoomIn}
-                                    disabled={zoom >= LARGEST_ZOOM}
-                                    aria-label="Zoom in"
-                                    className="w-[34px] h-[34px] rounded-control border border-border bg-background text-foreground flex items-center justify-center disabled:text-disabled"
-                                >
+                                <button type="button" onClick={() => setZoom(Math.min(LARGEST_ZOOM, zoom + 1))} disabled={zoom >= LARGEST_ZOOM} aria-label="Zoom in" className={ZOOM_BUTTON}>
                                     <PlusIcon size={ZOOM_ICON_SIZE} />
                                 </button>
-                                <button
-                                    type="button"
-                                    onClick={zoomOut}
-                                    disabled={zoom <= SMALLEST_ZOOM}
-                                    aria-label="Zoom out"
-                                    className="w-[34px] h-[34px] rounded-control border border-border bg-background text-foreground flex items-center justify-center disabled:text-disabled"
-                                >
+                                <button type="button" onClick={() => setZoom(Math.max(SMALLEST_ZOOM, zoom - 1))} disabled={zoom <= SMALLEST_ZOOM} aria-label="Zoom out" className={ZOOM_BUTTON}>
                                     <MinusIcon size={ZOOM_ICON_SIZE} />
                                 </button>
                             </div>
@@ -248,83 +183,53 @@ function HomePage() {
                 <aside className="bg-background border-t border-border p-4 md:p-6 flex flex-col gap-4 lg:w-[440px] lg:shrink-0 lg:border-t-0 lg:border-l lg:overflow-y-auto">
                     <div>
                         <h1 className="sr-only md:not-sr-only text-[22px] font-semibold">Weather Air Advisory</h1>
-                        {latestReading !== null ? (
+                        {latestReading && (
                             <div className="md:mt-1">
-                                <DataSourceNote reading={latestReading} isStale={cityDetails.is_stale} />
+                                <DataSourceNote reading={latestReading} isStale={details.is_stale} />
                             </div>
-                        ) : null}
-                        {cities.length > 0 ? (
+                        )}
+                        {cities.length > 0 && (
                             <div className="flex items-end gap-2 mt-3.5">
                                 <label className="flex flex-col gap-1.5 flex-1 min-w-0 text-xs font-medium">
                                     Location
                                     <select
-                                        value={searchedPlace !== null ? SEARCHED_PLACE_OPTION : (selectedCityId === null ? '' : String(selectedCityId))}
-                                        onChange={pickCityById}
+                                        value={locationValue}
+                                        onChange={(event) => event.target.value !== SEARCHED_PLACE_OPTION && setSearchParams({ city: event.target.value })}
                                         className="h-10 px-3 border border-border rounded-control bg-background text-sm font-normal"
                                     >
-                                        {searchedPlace !== null ? <option value={SEARCHED_PLACE_OPTION}>{searchedPlace.name}</option> : null}
-                                        {cities.map(function renderOption(city) {
-                                            return <option key={city.id} value={city.id}>{city.name}</option>;
-                                        })}
+                                        {searchedPlace && <option value={SEARCHED_PLACE_OPTION}>{searchedPlace.name}</option>}
+                                        {cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
                                     </select>
                                 </label>
-                                {searchedPlace === null ? <SavePlaceButton city={selectedCity} /> : null}
+                                <SavePlaceButton key={selectionKey} city={searchedPlace ? details?.city : selectedCity} onSaved={() => setSavedTownsVersion(savedTownsVersion + 1)} />
                             </div>
-                        ) : null}
+                        )}
                     </div>
 
-                    {isLoadingCities ? (
-                        <div className="flex flex-col gap-4">
-                            <SkeletonStatistics label="Loading air quality" />
-                            <div className="md:order-first">
-                                <SkeletonPanel label="Loading the advisory" />
-                            </div>
-                        </div>
-                    ) : null}
-                    {citiesError !== '' ? <StatusMessage kind="error">{citiesError}</StatusMessage> : null}
-                    {!isLoadingCities && citiesError === '' && cities.length === 0 ? (
-                        <EmptyState message="No cities are being tracked yet." />
-                    ) : null}
+                    {isLoadingCities && <AirQualityCards statistics={<SkeletonStatistics label="Loading air quality" />} advisory={<SkeletonPanel label="Loading the advisory" />} />}
+                    {citiesError && <StatusMessage kind="error">{citiesError}</StatusMessage>}
+                    {!isLoadingCities && !citiesError && cities.length === 0 && <EmptyState message="No cities are being tracked yet." />}
 
-                    {isLoadingCity ? (
-                        <div className="flex flex-col gap-4">
-                            <SkeletonStatistics label={'Loading air quality for ' + shownPlace.name} />
-                            <div className="md:order-first">
-                                <SkeletonPanel label="Loading the advisory" />
-                            </div>
-                        </div>
-                    ) : null}
-                    {cityError !== '' ? <StatusMessage kind="error">{cityError}</StatusMessage> : null}
+                    {isLoadingPlace && <AirQualityCards statistics={<SkeletonStatistics label={`Loading air quality for ${shownPlace.name}`} />} advisory={<SkeletonPanel label="Loading the advisory" />} />}
+                    {placeError && <StatusMessage kind="error">{placeError}</StatusMessage>}
+                    {details && !latestReading && <EmptyState message={`No readings yet for ${shownPlace.name}.`} />}
 
-                    {hasDetailsForSelected && latestReading === null ? (
-                        <EmptyState message={'No readings yet for ' + shownPlace.name + '.'} />
-                    ) : null}
+                    {latestReading && (
+                        <AirQualityCards
+                            statistics={<StatisticsCard placeName={details.city.name} forecastPath={forecastPath} reading={latestReading} recentReadings={details.readings} layer={mapLayer} />}
+                            advisory={<AdvisoryCard advisory={details.advisory} aqi={latestReading.aqi} />}
+                        />
+                    )}
 
-                    {hasDetailsForSelected && latestReading !== null ? (
-                        <div className="flex flex-col gap-4">
-                            <StatisticsCard
-                                forecastPath={forecastPath}
-                                reading={latestReading}
-                                recentReadings={cityDetails.readings}
-                                layer={mapLayer}
-                            />
-                            <div className="md:order-first">
-                                <AdvisoryCard advisory={cityDetails.advisory} aqi={latestReading.aqi} />
-                            </div>
-                        </div>
-                    ) : null}
-
-                    {currentUser === null ? (
+                    {!currentUser && (
                         <div className="bg-muted-subtle border border-border rounded-panel px-[18px] py-4 flex flex-col gap-2.5">
                             <p className="text-sm leading-normal">Save your home, school or work to get advice for your own places.</p>
                             <div className="flex items-center gap-3.5">
-                                <Link to="/register" className="h-10 px-4 rounded-control bg-primary text-primary-foreground text-sm font-medium flex items-center">
-                                    Create free account
-                                </Link>
+                                <Link to="/register" className="h-10 px-4 rounded-control bg-primary text-primary-foreground text-sm font-medium flex items-center">Create free account</Link>
                                 <Link to="/login" className="text-sm">Log in</Link>
                             </div>
                         </div>
-                    ) : null}
+                    )}
                 </aside>
             </div>
         </AppLayout>

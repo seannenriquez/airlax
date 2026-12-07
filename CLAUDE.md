@@ -1,7 +1,7 @@
 # 1. Project
 Airlax is a Metro Manila air quality and advisory web app for ITELEC3C (Back-End Frameworks for Web Applications Development), section 4ITF.
 It supports SDG 3 (Good Health and Well-Being) and SDG 13 (Climate Action).
-Target users: commuters, students, PWDs. Viewing is free and needs no account. Accounts let people save places and get alerts.
+Target users: commuters, students, PWDs. Viewing is free and needs no account. Accounts let people save places.
 Course requirements: registration, login, role-based access (admin and regular user), full CRUD on a key resource, Eloquent and migrations, server-side validation with friendly errors, a RESTful API, secure data handling (hashed passwords, validation), responsive design (desktop, tablet, phone), a CSS framework.
 Stack: Laravel API with Sanctum, React (Vite) in frontend/src mounted by one Blade view, Tailwind CSS through frontend/src/styles/main.css, SQLite.
 
@@ -21,16 +21,17 @@ Stack: Laravel API with Sanctum, React (Vite) in frontend/src mounted by one Bla
   - `php artisan airlax:fetch-readings` saves the current reading, fills the past 24 hours, and replaces upcoming forecasts. Scheduled every 2 hours in routes/console.php (run `php artisan schedule:work` locally).
   - XAMPP's PHP has no certificate bundle set, so HTTPS calls fail with cURL error 60 until php.ini sets curl.cainfo and openssl.cafile (the user decides). For one run: `php -d curl.cainfo="C:\xampp\apache\bin\curl-ca-bundle.crt" -d openssl.cafile="C:\xampp\apache\bin\curl-ca-bundle.crt" artisan airlax:fetch-readings`.
   - Pages show "Estimated by Open-Meteo (CAMS)" and, when the newest reading is over 3 hours old, a "last saved reading" notice. Open-Meteo's grid is about 11 km, so nearby cities can share a value.
+- Searching and saving towns outside Metro Manila (place-search and compact-frontend branches): /api/places/* asks Open-Meteo live (cached 1 hour). POST /api/saved-places/town adds the town to cities with is_featured = false (hidden from the map list, the admin Cities page and the dashboard count), saves the place, then runs airlax:fetch-readings --city=<id> so it has a reading at once. After that the scheduler fetches it with the other cities. GET /api/saved-places/towns returns the logged-in user's saved towns, drawn as extra pins on the Home map (smallest zoom is 6 so the whole country fits). Saved places no longer have an alert threshold (alert_above column dropped).
 - Sample readings and forecasts are relative to when the seeder ran: run `php artisan migrate:fresh --seed` (then the fetch command) before a demo.
 
 # 2. Coding guidelines
 
 ## General
-- Beginner-friendly: no shortcuts, no "pro" tricks, no clever one-liners. I must be able to explain every line in a demo.
+- Beginner-friendly: I must be able to explain every line in a demo. Short modern syntax is allowed (see Short forms below), but no clever tricks beyond it.
 - Full descriptive names, no abbreviations: getAllStudents, addStudent, studentCountLabel, index (not i), error (not err), response (not res).
 - No magic numbers or colours inline: put them in named constants (SEARCH_DELAY, BUTTON_ICON_SIZE, DEFAULT_API_URL).
 - Plain loops: use for...of, never forEach. A .map or .filter of one or two simple steps is fine; anything longer becomes a named const or a loop.
-- Objects with 2+ properties: one property per line. CSS: one property per line.
+- Small objects (about 4 short properties) may sit on one line; bigger ones get one property per line. CSS: one property per line.
 - Comments: none, or a one-line title only (// Load students). Never a sentence explaining why. Linter directives like eslint-disable stay.
 - Validate on both sides: in the browser before sending, and on the server.
 - Every action has a loading state, an error state with the exact reason, and an empty state.
@@ -79,7 +80,9 @@ Stack: Laravel API with Sanctum, React (Vite) in frontend/src mounted by one Bla
 - Private helpers go at the bottom of the controller.
 
 ## React (frontend)
-- Small function components written as named functions (function StudentsPage() {...}).
+- Components and pages are named functions (function StudentsPage() {...}); everything inside them (handlers, helpers, callbacks) uses arrow functions.
+- Short forms allowed: arrow functions, shorthand properties ({ name }), destructuring (({ isActive }) => ...), template literals (`Forecast for ${name}`), ?. and ??, spread ([...list], { ...values }), and `condition && <Thing />` in JSX.
+- Components are grouped by topic, not one per file: components/Layout.jsx (user context, page frames, menus, AdminRoute), Feedback.jsx (popups, messages, skeletons), FormFields.jsx (auth card and fields), AirQuality.jsx (map, search, cards, charts), Records.jsx (record popup, toolbar, table, pagination, Save place), Icons.jsx. Lists of records reuse RecordsToolbar, RecordsTable and RecordPopup with the useAdminList hook.
 - Folders by kind: pages/ (one file per page), components/, logic/ (small helper functions), api/ (one Axios client + request functions), constants/ (dropdown options), styles/ (all CSS, one main.css imported before App).
 - State with useState; loading with useEffect. A deliberate "run only when X changes" effect gets // eslint-disable-next-line react-hooks/exhaustive-deps.
 - One Axios client with the base URL from .env (with a fallback) that adds the login token to every request.

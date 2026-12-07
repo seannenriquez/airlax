@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthCard from '../components/AuthCard.jsx';
-import TextField from '../components/TextField.jsx';
-import PasswordField from '../components/PasswordField.jsx';
-import PasswordChecklist from '../components/PasswordChecklist.jsx';
-import CodeStep from '../components/CodeStep.jsx';
-import StatusMessage from '../components/StatusMessage.jsx';
-import { DetailList, SuccessMark } from '../components/SuccessDetails.jsx';
+import { AuthCard, CodeStep, PasswordChecklist, PasswordField, TextField } from '../components/FormFields.jsx';
+import { DetailList, StatusMessage, SuccessMark } from '../components/Feedback.jsx';
 import { resetPassword, sendPasswordResetCode, verifyPasswordResetCode } from '../api/auth.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { arePasswordRulesMet, isValidEmail } from '../logic/validation.js';
@@ -14,10 +9,10 @@ import { formatDateTime } from '../logic/dates.js';
 import { RESEND_DELAY_SECONDS } from '../constants/options.js';
 
 const RESET_PURPOSE = 'reset_password';
+const MAIN_BUTTON = 'h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium disabled:bg-disabled';
 
 function ForgotPasswordPage() {
     const navigate = useNavigate();
-
     const [step, setStep] = useState('email');
     const [email, setEmail] = useState('');
     const [emailError, setEmailError] = useState('');
@@ -29,10 +24,22 @@ function ForgotPasswordPage() {
     const [startingCountdown, setStartingCountdown] = useState(RESEND_DELAY_SECONDS);
     const [passwordChangedAt, setPasswordChangedAt] = useState('');
 
-    async function submitEmail() {
+    // Run one request with the loading and error state around it
+    const sendRequest = async (request) => {
         setErrorMessage('');
+        setIsSubmitting(true);
 
-        if (email.trim() === '') {
+        try {
+            await request();
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error));
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const submitEmail = () => {
+        if (!email.trim()) {
             setEmailError('Enter your email address.');
             return;
         }
@@ -43,95 +50,63 @@ function ForgotPasswordPage() {
         }
 
         setEmailError('');
-        setIsSubmitting(true);
 
-        try {
-            const response = await sendPasswordResetCode(email.trim());
-            setStartingCountdown(response.data.resend_available_in);
+        return sendRequest(async () => {
+            const { data } = await sendPasswordResetCode(email.trim());
+            setStartingCountdown(data.resend_available_in);
             setCode('');
             setStep('code');
-        } catch (error) {
-            setErrorMessage(getErrorMessage(error));
-        } finally {
-            setIsSubmitting(false);
-        }
-    }
+        });
+    };
 
-    async function submitCode() {
-        setErrorMessage('');
-        setIsSubmitting(true);
+    const submitCode = () => sendRequest(async () => {
+        await verifyPasswordResetCode(email.trim(), code);
+        setStep('reset');
+    });
 
-        try {
-            await verifyPasswordResetCode(email.trim(), code);
-            setStep('reset');
-        } catch (error) {
-            setErrorMessage(getErrorMessage(error));
-        } finally {
-            setIsSubmitting(false);
-        }
-    }
-
-    async function submitNewPassword() {
+    const submitNewPassword = () => {
         if (!arePasswordRulesMet(password, confirmation)) {
             return;
         }
 
-        setErrorMessage('');
-        setIsSubmitting(true);
-
-        try {
-            const response = await resetPassword(email.trim(), code, password, confirmation);
-            setPasswordChangedAt(response.data.password_changed_at);
+        return sendRequest(async () => {
+            const { data } = await resetPassword(email.trim(), code, password, confirmation);
+            setPasswordChangedAt(data.password_changed_at);
             setStep('done');
-        } catch (error) {
-            setErrorMessage(getErrorMessage(error));
-        } finally {
-            setIsSubmitting(false);
-        }
-    }
+        });
+    };
+
+    const goBackToEmail = () => {
+        setErrorMessage('');
+        setStep('email');
+    };
 
     if (step === 'done') {
+        const rows = [
+            { name: 'Account', value: email.trim() },
+            { name: 'Password changed', value: formatDateTime(passwordChangedAt) },
+        ];
+
         return (
-            <AuthCard titleId="updated-title" onSubmit={function goToLogin() {
-                navigate('/login');
-            }}>
+            <AuthCard titleId="updated-title" onSubmit={() => navigate('/login')}>
                 <div className="flex flex-col items-center gap-4 text-center">
                     <SuccessMark />
                     <h1 id="updated-title" className="text-[22px] font-semibold">Password updated.</h1>
                 </div>
-                <DetailList
-                    rows={[
-                        {
-                            name: 'Account',
-                            value: email.trim(),
-                        },
-                        {
-                            name: 'Password changed',
-                            value: formatDateTime(passwordChangedAt),
-                        },
-                    ]}
-                />
-                <button type="submit" className="h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium">
-                    Log in
-                </button>
+                <DetailList rows={rows} />
+                <button type="submit" className={MAIN_BUTTON}>Log in</button>
             </AuthCard>
         );
     }
 
     if (step === 'reset') {
-        const isPasswordReady = arePasswordRulesMet(password, confirmation);
-
         return (
             <AuthCard title="Set a new password" titleId="reset-title" onSubmit={submitNewPassword}>
                 <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" />
                 <PasswordChecklist password={password} confirmation={confirmation} />
                 <PasswordField label="Confirm new password" value={confirmation} onChange={setConfirmation} autoComplete="new-password" />
-                {errorMessage !== '' ? <StatusMessage kind="error">{errorMessage}</StatusMessage> : null}
-                <button
-                    type="submit"
-                    disabled={!isPasswordReady || isSubmitting}
-                    className="h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium disabled:bg-disabled"
-                >
+                {errorMessage && <StatusMessage kind="error">{errorMessage}</StatusMessage>}
+                <button type="submit" disabled={!arePasswordRulesMet(password, confirmation) || isSubmitting} className={MAIN_BUTTON}>
                     {isSubmitting ? 'Updating…' : 'Update password'}
                 </button>
             </AuthCard>
@@ -149,10 +124,7 @@ function ForgotPasswordPage() {
                     isVerifying={isSubmitting}
                     errorMessage={errorMessage}
                     startingCountdown={startingCountdown}
-                    onChangeEmail={function goBack() {
-                        setErrorMessage('');
-                        setStep('email');
-                    }}
+                    onChangeEmail={goBackToEmail}
                 />
             </AuthCard>
         );
@@ -161,21 +133,9 @@ function ForgotPasswordPage() {
     return (
         <AuthCard title="Forgot password" titleId="forgot-title" onSubmit={submitEmail}>
             <p className="-mt-2 text-sm text-muted-foreground">Enter the email you signed up with and we'll send you a 6-digit code.</p>
-            <TextField
-                label="Email"
-                type="email"
-                value={email}
-                onChange={setEmail}
-                error={emailError}
-                placeholder="name@email.com"
-                autoComplete="email"
-            />
-            {errorMessage !== '' ? <StatusMessage kind="error">{errorMessage}</StatusMessage> : null}
-            <button
-                type="submit"
-                disabled={isSubmitting}
-                className="h-10 rounded-control bg-primary text-primary-foreground text-sm font-medium disabled:bg-disabled"
-            >
+            <TextField label="Email" type="email" value={email} onChange={setEmail} error={emailError} placeholder="name@email.com" autoComplete="email" />
+            {errorMessage && <StatusMessage kind="error">{errorMessage}</StatusMessage>}
+            <button type="submit" disabled={isSubmitting} className={MAIN_BUTTON}>
                 {isSubmitting ? 'Sending…' : 'Send code'}
             </button>
             <p className="text-[13px] text-center">

@@ -78,6 +78,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/saved-places/city-ids', [SavedPlaceController::class, 'getSavedCityIds'])
         ->name('saved-places.city-ids');
 
+    Route::get('/saved-places/towns', [SavedPlaceController::class, 'getSavedTowns'])
+        ->name('saved-places.towns');
+
     Route::get('/saved-places/deleted', [SavedPlaceController::class, 'getDeletedSavedPlaces'])
         ->name('saved-places.deleted');
 
@@ -87,6 +90,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/saved-places', [SavedPlaceController::class, 'createSavedPlace'])
         ->name('saved-places.store');
+
+    Route::post('/saved-places/town', [SavedPlaceController::class, 'createSavedTown'])
+        ->middleware('throttle:place-search')
+        ->name('saved-places.store-town');
 
     Route::put('/saved-places/{id}', [SavedPlaceController::class, 'updateSavedPlace'])
         ->where('id', '[0-9]+')

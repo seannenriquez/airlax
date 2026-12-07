@@ -11,18 +11,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'user_id',
     'city_id',
     'label',
-    'alert_above',
 ])]
 class SavedPlace extends Model
 {
     use SoftDeletes;
-
-    protected function casts(): array
-    {
-        return [
-            'alert_above' => 'integer',
-        ];
-    }
 
     public function user(): BelongsTo
     {

@@ -3,6 +3,8 @@ import apiClient from './client.js';
 export const ADVISORIES_PATH = '/advisories';
 export const CITIES_PATH = '/admin/cities';
 export const USERS_PATH = '/users';
+export const SAVED_PLACES_PATH = '/saved-places';
+export const SAVED_TOWNS_PATH = '/saved-places/town';
 
 // One page of records, with search and filter
 export async function getRecords(basePath, params) {

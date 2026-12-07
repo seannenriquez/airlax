@@ -69,7 +69,7 @@ class AdminCityController extends Controller
             'page.min' => 'The page must be 1 or more.',
         ]);
 
-        $query = City::with('latestReading');
+        $query = City::with('latestReading')->where('is_featured', true);
 
         if (!empty($validatedData['search'])) {
             $query->where('name', 'like', '%' . $validatedData['search'] . '%');
@@ -170,6 +170,7 @@ class AdminCityController extends Controller
     public function getDeletedCities(): JsonResponse
     {
         $cities = City::onlyTrashed()
+            ->where('is_featured', true)
             ->latest('deleted_at')
             ->paginate(self::CITIES_PER_PAGE);
 

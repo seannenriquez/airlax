@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 class FetchReadings extends Command
 {
-    protected $signature = 'airlax:fetch-readings';
+    protected $signature = 'airlax:fetch-readings {--city= : Only fetch this city id}';
 
     protected $description = 'Save the latest air quality, weather and forecast from Open-Meteo for every active city';
 
@@ -27,7 +27,13 @@ class FetchReadings extends Command
 
     public function handle(OpenMeteoService $openMeteo): int
     {
-        $cities = City::where('is_active', true)->orderBy('id')->get();
+        $query = City::where('is_active', true);
+
+        if ($this->option('city') !== null) {
+            $query->where('id', $this->option('city'));
+        }
+
+        $cities = $query->orderBy('id')->get();
 
         if (count($cities) === 0) {
             $this->info('There are no active cities to fetch.');

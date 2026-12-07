@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Advisory;
+use App\Models\City;
 use App\Models\Forecast;
 use App\Models\Reading;
 use App\Services\OpenMeteoService;
@@ -298,8 +299,10 @@ class PlaceController extends Controller
     // The place in the same shape as a city
     private function describePlace(array $place, Reading $reading): array
     {
+        $matchingCity = City::findNear((float) $place['latitude'], (float) $place['longitude']);
+
         return [
-            'id' => null,
+            'id' => $matchingCity?->id,
             'name' => $place['name'],
             'province' => $place['province'] ?? null,
             'latitude' => (float) $place['latitude'],

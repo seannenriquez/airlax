@@ -27,6 +27,7 @@ class CityController extends Controller
     {
         $cities = City::with('latestReading')
             ->where('is_active', true)
+            ->where('is_featured', true)
             ->orderBy('name')
             ->get();
 

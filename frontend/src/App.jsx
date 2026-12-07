@@ -10,7 +10,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import AdminAdvisoriesPage from './pages/AdminAdvisoriesPage.jsx';
 import AdminCitiesPage from './pages/AdminCitiesPage.jsx';
 import AdminUsersPage from './pages/AdminUsersPage.jsx';
-import AdminRoute from './components/AdminRoute.jsx';
+import { AdminRoute } from './components/Layout.jsx';
 
 function App() {
     return (

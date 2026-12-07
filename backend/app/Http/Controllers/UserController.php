@@ -44,7 +44,7 @@ class UserController extends Controller
             'success' => true,
             'message' => 'Airlax at a glance.',
             'data' => [
-                'active_cities' => City::where('is_active', true)->count(),
+                'active_cities' => City::where('is_active', true)->where('is_featured', true)->count(),
                 'advisories' => Advisory::count(),
                 'users' => User::count(),
                 'admins' => User::where('role', User::ROLE_ADMIN)->count(),
