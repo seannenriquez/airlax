@@ -63,6 +63,21 @@ php artisan serve
 
 Open http://localhost:8000.
 
+## To update after a pull
+
+```powershell
+git pull
+cd backend
+composer install
+php artisan migrate
+cd ../frontend
+npm install
+npm run build
+cd ..
+```
+
+`php artisan migrate` adds new tables and columns without deleting data.
+
 ## To log in
 
 Test accounts (admin and viewer): comments at the bottom of `backend/.env.example`.
