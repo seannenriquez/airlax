@@ -24,7 +24,7 @@ git clone https://github.com/senpaidell/airlax.git
 cd airlax
 ```
 
-Branch: `main` (default). The tag `phase-4` marks the older build with sample data and a drawn map.
+Branch: `main` (default).
 
 ### 2. Backend
 
