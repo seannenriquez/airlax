@@ -24,7 +24,7 @@ git clone https://github.com/senpaidell/airlax.git
 cd airlax
 ```
 
-Branch: `open-meteo-leaflet` (default).
+Branch: `main` (default). The tag `phase-4` marks the older build with sample data and a drawn map.
 
 ### 2. Backend
 
@@ -66,6 +66,7 @@ Open http://localhost:8000.
 ## To update after a pull
 
 ```powershell
+git switch main
 git pull
 cd backend
 composer install
@@ -77,6 +78,13 @@ cd ..
 ```
 
 `php artisan migrate` adds new tables and columns without deleting data.
+
+For clones made before the switch to `main`, run once first:
+
+```powershell
+git fetch --prune
+git switch main
+```
 
 ## To log in
 
