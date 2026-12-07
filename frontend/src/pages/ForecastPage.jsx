@@ -6,7 +6,7 @@ import { SavePlaceButton } from '../components/Records.jsx';
 import { EmptyState, SkeletonCards, SkeletonTable, StatusMessage } from '../components/Feedback.jsx';
 import { WeatherIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
-import { getCities, getCityForecast } from '../api/cities.js';
+import { getCities, getCityForecast, refreshCity } from '../api/cities.js';
 import { getPlaceForecast } from '../api/places.js';
 import { buildPlaceAddress, readPlaceFromAddress } from '../logic/places.js';
 import { pickStartingCity } from '../logic/cities.js';
@@ -63,6 +63,21 @@ function ForecastPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionKey]);
 
+    // Fetch new data for the shown place, keeping the old forecast if it fails
+    const refreshForecast = async () => {
+        const refreshedKey = selectionKey;
+        let newForecast;
+
+        if (searchedPlace) {
+            newForecast = await getPlaceForecast(searchedPlace, true);
+        } else {
+            await refreshCity(selectedCity.id);
+            newForecast = await getCityForecast(selectedCity.id);
+        }
+
+        setResult((current) => (current.selectionKey === refreshedKey ? { selectionKey: refreshedKey, forecast: newForecast, errorMessage: '' } : current));
+    };
+
     const pickCity = (city) => setSearchParams({ city: String(city.id) });
     const pickPlace = (place) => setSearchParams(buildPlaceAddress(place));
 
@@ -80,7 +95,7 @@ function ForecastPage() {
                         <h1 className="text-[22px] md:text-[28px] font-semibold">{shownPlace ? `Forecast for ${shownPlace.name}` : 'Forecast'}</h1>
                         {latestReading && (
                             <div className="mt-1">
-                                <DataSourceNote reading={latestReading} isStale={forecast.is_stale} />
+                                <DataSourceNote key={selectionKey} reading={latestReading} isStale={forecast.is_stale} onRefresh={refreshForecast} />
                             </div>
                         )}
                     </div>

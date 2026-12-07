@@ -82,7 +82,7 @@ class PlaceController extends Controller
         $place = $this->validatePlace($request);
 
         try {
-            $placeData = $this->loadPlaceData($place);
+            $placeData = $this->loadPlaceData($place, $request->boolean('refresh'));
         } catch (\Throwable $e) {
             Log::warning('Place conditions failed: ' . $e->getMessage());
             return $this->openMeteoUnavailable();
@@ -108,7 +108,7 @@ class PlaceController extends Controller
         $place = $this->validatePlace($request);
 
         try {
-            $placeData = $this->loadPlaceData($place);
+            $placeData = $this->loadPlaceData($place, $request->boolean('refresh'));
         } catch (\Throwable $e) {
             Log::warning('Place forecast failed: ' . $e->getMessage());
             return $this->openMeteoUnavailable();
@@ -168,6 +168,10 @@ class PlaceController extends Controller
                 'numeric',
                 'between:' . self::WESTMOST_LONGITUDE . ',' . self::EASTMOST_LONGITUDE,
             ],
+            'refresh' => [
+                'nullable',
+                'boolean',
+            ],
         ], [
             'name.required' => 'Choose a place first.',
             'latitude.required' => 'The place is missing its latitude.',
@@ -178,9 +182,13 @@ class PlaceController extends Controller
     }
 
     // Open-Meteo data for a place, kept for an hour
-    private function loadPlaceData(array $place): array
+    private function loadPlaceData(array $place, bool $refresh): array
     {
         $cacheKey = 'place-data:' . round($place['latitude'], 3) . ',' . round($place['longitude'], 3);
+
+        if ($refresh) {
+            Cache::forget($cacheKey);
+        }
 
         return Cache::remember($cacheKey, now()->addMinutes(self::CACHE_MINUTES), function () use ($place) {
             $location = collect([

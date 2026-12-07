@@ -2,7 +2,7 @@ import { startTransition, useContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import { ConfirmPopup, SkeletonPanel } from './Feedback.jsx';
-import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, CityIcon, CloudIcon, GuideIcon, LogoutIcon, MapIcon, MenuIcon, PinIcon, UsersIcon, WindIcon } from './Icons.jsx';
+import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, CloudIcon, GuideIcon, LogoutIcon, MapIcon, MenuIcon, PinIcon, UsersIcon, WindIcon } from './Icons.jsx';
 import { clearSavedToken, getCurrentUser, hasSavedToken, logout } from '../api/auth.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { getInitials } from '../logic/names.js';
@@ -10,8 +10,9 @@ import { getInitials } from '../logic/names.js';
 const ADMIN_ROLE = 'admin';
 const MENU_WIDTH_VARIABLE = '--side-menu-width';
 const LOGO_ICON_SIZE = 22;
-const SMALL_LOGO_ICON_SIZE = 18;
 const LOGOUT_ICON_SIZE = 16;
+const CHEVRON_ICON_SIZE = 18;
+const MENU_OPEN_KEY = 'airlax-menu-open';
 
 const PUBLIC_MENU_ITEMS = [
     { label: 'Map', path: '/', Icon: MapIcon, keepsPlace: true },
@@ -21,14 +22,6 @@ const PUBLIC_MENU_ITEMS = [
 ];
 
 const ADMIN_LINKS_IN_PUBLIC_MENU = [
-    { label: 'Advisories', path: '/admin/advisories', Icon: AlertIcon },
-    { label: 'Cities', path: '/admin/cities', Icon: CityIcon },
-    { label: 'Users', path: '/admin/users', Icon: UsersIcon },
-];
-
-const ADMIN_MENU_ITEMS = [
-    { label: 'Dashboard', path: '/admin', Icon: MapIcon },
-    { label: 'Cities', path: '/admin/cities', Icon: CityIcon },
     { label: 'Advisories', path: '/admin/advisories', Icon: AlertIcon },
     { label: 'Users', path: '/admin/users', Icon: UsersIcon },
 ];
@@ -186,11 +179,18 @@ function ProfileMenu({ user, opensTowards, showName, subtitle }) {
     );
 }
 
-// Side menu on desktop, top bar on phones
+// Side menu on desktop, top bar on phones (admins get a drop-down there)
 function SideMenu() {
     const { currentUser } = useContext(CurrentUserContext);
     const location = useLocation();
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(() => localStorage.getItem(MENU_OPEN_KEY) === 'true');
+    const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
+
+    // Open or close the menu and remember it for the next page
+    const toggleMenu = () => {
+        localStorage.setItem(MENU_OPEN_KEY, String(!isOpen));
+        setIsOpen(!isOpen);
+    };
 
     useShareMenuWidth(isOpen ? '200px' : '72px');
 
@@ -203,18 +203,25 @@ function SideMenu() {
     return (
         <>
             <nav aria-label="Main menu" className={`hidden md:flex sticky top-0 z-30 h-screen shrink-0 flex-col gap-1 px-3 py-4 bg-background border-r border-border side-menu-width ${isOpen ? 'w-[200px]' : 'w-[72px]'}`}>
-                <button
-                    type="button"
-                    onClick={() => setIsOpen(!isOpen)}
-                    aria-label={isOpen ? 'Close menu' : 'Open menu'}
-                    aria-expanded={isOpen}
-                    className="flex items-center gap-3 h-12 mb-3 text-lg font-semibold"
-                >
-                    <span className="w-11 h-11 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                        <WindIcon size={LOGO_ICON_SIZE} />
-                    </span>
-                    {isOpen && <span className="truncate min-w-0">Airlax</span>}
-                </button>
+                <div className="flex items-center justify-between gap-2 h-12 mb-1">
+                    <Link to="/" aria-label="Airlax home" className="flex items-center gap-3 text-lg font-semibold">
+                        <span className="w-11 h-11 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                            <WindIcon size={LOGO_ICON_SIZE} />
+                        </span>
+                        {isOpen && <span className="truncate min-w-0">Airlax</span>}
+                    </Link>
+                    {isOpen && (
+                        <button type="button" onClick={toggleMenu} aria-label="Collapse menu" aria-expanded={isOpen} className="w-8 h-8 shrink-0 rounded-control text-muted-foreground flex items-center justify-center hover:bg-muted">
+                            <ChevronLeftIcon size={CHEVRON_ICON_SIZE} />
+                        </button>
+                    )}
+                </div>
+                {!isOpen && (
+                    <button type="button" onClick={toggleMenu} aria-label="Expand menu" aria-expanded={isOpen} className="h-10 mb-1 rounded-control text-muted-foreground flex items-center justify-center hover:bg-muted">
+                        <ChevronRightIcon size={CHEVRON_ICON_SIZE} />
+                    </button>
+                )}
+                {isOpen && <div className="h-2" />}
                 {menuItems.map(({ label, path, Icon, keepsPlace }) => (
                     <NavLink
                         key={path}
@@ -249,11 +256,22 @@ function SideMenu() {
                     <span className="sr-only">Airlax home</span>
                 </Link>
                 <nav aria-label="Main menu" className="flex items-center gap-1">
-                    {PUBLIC_MENU_ITEMS.map(({ label, path, Icon, keepsPlace }) => (
+                    {!isAdmin && PUBLIC_MENU_ITEMS.map(({ label, path, Icon, keepsPlace }) => (
                         <NavLink key={path} to={linkTarget({ path, keepsPlace })} end aria-label={label} className={activeLinkClass('w-10 h-10 rounded-control flex items-center justify-center')}>
                             <Icon />
                         </NavLink>
                     ))}
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            onClick={() => setIsPhoneMenuOpen(!isPhoneMenuOpen)}
+                            aria-label={isPhoneMenuOpen ? 'Close menu' : 'Open menu'}
+                            aria-expanded={isPhoneMenuOpen}
+                            className={`w-10 h-10 rounded-control flex items-center justify-center ${isPhoneMenuOpen ? 'bg-muted' : ''}`}
+                        >
+                            <MenuIcon />
+                        </button>
+                    )}
                     {currentUser ? (
                         <div className="w-10 h-10 flex items-center justify-center">
                             <ProfileMenu user={currentUser} opensTowards="below" showName={false} />
@@ -265,6 +283,22 @@ function SideMenu() {
                     )}
                 </nav>
             </header>
+            {isAdmin && isPhoneMenuOpen && (
+                <nav aria-label="Main menu" className="md:hidden sticky top-14 z-30 bg-background border-b border-border p-3 flex flex-col gap-1">
+                    {menuItems.map(({ label, path, Icon, keepsPlace }) => (
+                        <NavLink
+                            key={path}
+                            to={linkTarget({ path, keepsPlace })}
+                            end
+                            onClick={() => setIsPhoneMenuOpen(false)}
+                            className={activeLinkClass('flex items-center gap-3 h-10 px-2.5 rounded-control text-sm font-medium')}
+                        >
+                            <Icon />
+                            {label}
+                        </NavLink>
+                    ))}
+                </nav>
+            )}
         </>
     );
 }
@@ -303,85 +337,3 @@ export function AdminRoute({ children }) {
     return children;
 }
 
-// Page frame for the admin pages, with a collapsible sidebar
-export function AdminLayout({ children }) {
-    const { currentUser } = useContext(CurrentUserContext);
-    const [isOpen, setIsOpen] = useState(true);
-    const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
-
-    useShareMenuWidth(isOpen ? '232px' : '64px');
-
-    if (!currentUser) {
-        return null;
-    }
-
-    const menuLinks = ADMIN_MENU_ITEMS.map(({ label, path, Icon }) => (
-        <NavLink
-            key={path}
-            to={path}
-            end
-            aria-label={label}
-            title={isOpen ? undefined : label}
-            onClick={() => setIsPhoneMenuOpen(false)}
-            className={activeLinkClass('flex items-center gap-3 h-10 px-2.5 rounded-control text-sm font-medium whitespace-nowrap')}
-        >
-            <Icon />
-            <span className={`truncate min-w-0 ${isOpen ? '' : 'md:hidden'}`}>{label}</span>
-        </NavLink>
-    ));
-
-    const accountBlock = (
-        <div className="px-1">
-            <ProfileMenu user={currentUser} opensTowards={isPhoneMenuOpen ? 'below' : 'right'} showName={isOpen || isPhoneMenuOpen} subtitle="Admin" />
-        </div>
-    );
-
-    return (
-        <div className="min-h-screen md:flex">
-            <nav aria-label="Admin menu" className={`hidden md:flex sticky top-0 z-30 h-screen shrink-0 flex-col gap-1 p-3 bg-background border-r border-border side-menu-width ${isOpen ? 'w-[232px]' : 'w-16'}`}>
-                <div className="flex items-center justify-between gap-2 h-11 mb-3">
-                    <Link to="/" aria-label="Airlax map" className="flex items-center gap-2.5 font-semibold">
-                        <span className="w-[34px] h-[34px] shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                            <WindIcon size={SMALL_LOGO_ICON_SIZE} />
-                        </span>
-                        {isOpen && <span>Airlax</span>}
-                    </Link>
-                    {isOpen && (
-                        <button type="button" onClick={() => setIsOpen(false)} aria-label="Collapse menu" className="w-8 h-8 rounded-control text-muted-foreground flex items-center justify-center hover:bg-muted">
-                            <ChevronLeftIcon size={SMALL_LOGO_ICON_SIZE} />
-                        </button>
-                    )}
-                </div>
-                {!isOpen && (
-                    <button type="button" onClick={() => setIsOpen(true)} aria-label="Expand menu" className="h-10 rounded-control text-muted-foreground flex items-center justify-center hover:bg-muted">
-                        <ChevronRightIcon size={SMALL_LOGO_ICON_SIZE} />
-                    </button>
-                )}
-                {menuLinks}
-                <div className="flex-1" />
-                {accountBlock}
-            </nav>
-
-            <header className="md:hidden sticky top-0 z-40 h-14 px-4 bg-background border-b border-border flex items-center gap-3">
-                <button
-                    type="button"
-                    onClick={() => setIsPhoneMenuOpen(!isPhoneMenuOpen)}
-                    aria-label={isPhoneMenuOpen ? 'Close menu' : 'Open menu'}
-                    aria-expanded={isPhoneMenuOpen}
-                    className="w-10 h-10 -ml-2 rounded-control flex items-center justify-center"
-                >
-                    <MenuIcon />
-                </button>
-                <span className="font-semibold">Airlax</span>
-            </header>
-            {isPhoneMenuOpen && (
-                <nav aria-label="Admin menu" className="md:hidden sticky top-14 z-30 bg-background border-b border-border p-3 flex flex-col gap-1">
-                    {menuLinks}
-                    <div className="pt-3 mt-2 border-t border-border">{accountBlock}</div>
-                </nav>
-            )}
-
-            <div className="flex-1 min-w-0">{children}</div>
-        </div>
-    );
-}

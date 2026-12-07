@@ -21,19 +21,19 @@ export async function searchPlaces(name) {
     return response.data.data;
 }
 
-// Air quality right now for a searched place
-export async function getPlaceConditions(place) {
+// Air quality right now for a searched place, skipping the server's cache on refresh
+export async function getPlaceConditions(place, refresh = false) {
     const response = await apiClient.get('/places/conditions', {
-        params: placeParams(place),
+        params: { ...placeParams(place), refresh: refresh ? 1 : 0 },
     });
 
     return response.data.data;
 }
 
-// Forecast for a searched place
-export async function getPlaceForecast(place) {
+// Forecast for a searched place, skipping the server's cache on refresh
+export async function getPlaceForecast(place, refresh = false) {
     const response = await apiClient.get('/places/forecast', {
-        params: placeParams(place),
+        params: { ...placeParams(place), refresh: refresh ? 1 : 0 },
     });
 
     return response.data.data;

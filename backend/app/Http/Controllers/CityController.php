@@ -7,6 +7,7 @@ use App\Models\City;
 use App\Models\Forecast;
 use App\Support\ForecastDays;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Artisan;
 
 class CityController extends Controller
 {
@@ -83,6 +84,24 @@ class CityController extends Controller
                 'is_stale' => $this->isStale($city),
             ],
         ], 200);
+    }
+
+    // Fetch new readings for one city from Open-Meteo, then return it
+    public function refreshCity(int $id): JsonResponse
+    {
+        $city = City::where('is_active', true)->find($id);
+
+        if ($city === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'City not found.',
+                'data' => null,
+            ], 404);
+        }
+
+        Artisan::call('airlax:fetch-readings', ['--city' => $city->id]);
+
+        return $this->getCity($city->id);
     }
 
     // Hourly and daily forecast for one city

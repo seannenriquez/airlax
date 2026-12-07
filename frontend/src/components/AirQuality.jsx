@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
-import { InfoIcon, SearchIcon, WeatherIcon } from './Icons.jsx';
+import { InfoIcon, RefreshIcon, SearchIcon, WeatherIcon } from './Icons.jsx';
 import { searchPlaces } from '../api/places.js';
 import { findAqiLevel, findTemperatureLevel, getAqiColor, getTemperatureColor } from '../logic/aqi.js';
 import { getScalePosition } from '../logic/scales.js';
@@ -16,6 +16,7 @@ import {
 } from '../constants/map.js';
 
 const ICON_SIZE = 16;
+const REFRESH_ICON_SIZE = 14;
 const PERCENT = 100;
 const SEARCH_DELAY = 400;
 const SHORTEST_PLACE_SEARCH = 2;
@@ -233,11 +234,37 @@ export function ScaleBar({ levels, value, gradientClassName, showNumbers = true 
     );
 }
 
-// "Updated" time, and a notice when the reading is old
-export function DataSourceNote({ reading, isStale }) {
+// "Updated" time with a refresh button, and a notice when the reading is old
+export function DataSourceNote({ reading, isStale, onRefresh }) {
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [refreshError, setRefreshError] = useState('');
+
+    const refresh = () => {
+        setIsRefreshing(true);
+        setRefreshError('');
+        onRefresh()
+            .catch((error) => setRefreshError(getErrorMessage(error)))
+            .finally(() => setIsRefreshing(false));
+    };
+
     return (
         <div className="flex flex-col gap-1 text-[13px] text-muted-foreground">
-            <span className="tabular-nums">Updated {formatDateTime(reading.recorded_at)}</span>
+            <div className="flex items-center gap-1">
+                <span className="tabular-nums">{isRefreshing ? 'Refreshing…' : `Updated ${formatDateTime(reading.recorded_at)}`}</span>
+                {onRefresh && (
+                    <button
+                        type="button"
+                        onClick={refresh}
+                        disabled={isRefreshing}
+                        aria-label="Refresh data"
+                        title="Refresh data"
+                        className="w-7 h-7 -my-1.5 rounded-control flex items-center justify-center hover:bg-muted hover:text-foreground disabled:text-disabled"
+                    >
+                        <span className={isRefreshing ? 'flex animate-spin' : 'flex'}><RefreshIcon size={REFRESH_ICON_SIZE} /></span>
+                    </button>
+                )}
+            </div>
+            {refreshError && <p role="alert" className="text-foreground">{refreshError}</p>}
             {isStale && <p role="status" className="text-foreground">Live data could not be loaded, so this is the last saved reading.</p>}
         </div>
     );

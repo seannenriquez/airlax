@@ -35,10 +35,10 @@ const displayValue = (field, value) => {
 };
 
 // One popup to view, edit or add a record
-export function RecordPopup({ recordName, record, fields, startingValues, validate, onSave, onClose, onChanged, title, submitLabel, requiredFieldName, extraSavedRows = [], successLink }) {
+export function RecordPopup({ recordName, record, fields, startingValues, editingValues, validate, onSave, onClose, onChanged, title, submitLabel, requiredFieldName, extraSavedRows = [], successLink, onSaveError, fadeIn = true }) {
     const isNewRecord = record === null;
-    const [isEditing, setIsEditing] = useState(isNewRecord);
-    const [values, setValues] = useState(startingValues);
+    const [isEditing, setIsEditing] = useState(isNewRecord || Boolean(editingValues));
+    const [values, setValues] = useState(editingValues ?? startingValues);
     const [fieldErrors, setFieldErrors] = useState({});
     const [serverError, setServerError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
@@ -80,11 +80,18 @@ export function RecordPopup({ recordName, record, fields, startingValues, valida
             setResult(await onSave(values));
             onChanged();
         } catch (error) {
+            // The page can take over the error, like showing its own popup
+            if (onSaveError?.(error, values)) {
+                return;
+            }
+
             setFieldErrors(readServerFieldErrors(error));
             setServerError(getErrorMessage(error));
-        } finally {
             setIsSaving(false);
+            return;
         }
+
+        setIsSaving(false);
     };
 
     if (result) {
@@ -95,7 +102,7 @@ export function RecordPopup({ recordName, record, fields, startingValues, valida
         ];
 
         return (
-            <Popup onClose={onClose} labelledBy="record-result-title">
+            <Popup onClose={onClose} labelledBy="record-result-title" fadeIn={fadeIn}>
                 <SuccessHeader titleId="record-result-title" message={result.message} />
                 {isNewRecord ? <DetailList rows={savedRows} /> : <ChangeList changes={result.data.changes} />}
                 <div className={`flex items-center ${successLink ? 'justify-between' : 'justify-end'}`}>
@@ -157,12 +164,9 @@ export function RecordPopup({ recordName, record, fields, startingValues, valida
     };
 
     return (
-        <Popup onClose={onClose} labelledBy="record-title">
+        <Popup onClose={onClose} labelledBy="record-title" fadeIn={fadeIn}>
             <form onSubmit={saveRecord} noValidate className="flex flex-col gap-3.5">
-                <div className="flex items-center justify-between gap-3">
-                    <h2 id="record-title" className="text-[17px] font-semibold">{popupTitle}</h2>
-                    {!isNewRecord && <span className="px-2 py-0.5 rounded-tag bg-muted text-xs font-medium">{isEditing ? 'Editing' : 'View only'}</span>}
-                </div>
+                <h2 id="record-title" className="text-[17px] font-semibold">{popupTitle}</h2>
 
                 {fields.map(renderField)}
 

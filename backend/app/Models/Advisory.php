@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,6 +42,19 @@ class Advisory extends Model
     public function changes(): HasMany
     {
         return $this->hasMany(AdvisoryChange::class);
+    }
+
+    // Advisories whose AQI range shares a number with this range
+    public static function findOverlapping(int $aqiMin, int $aqiMax, ?int $ignoredId = null): Collection
+    {
+        $query = self::where('aqi_min', '<=', $aqiMax)
+            ->where('aqi_max', '>=', $aqiMin);
+
+        if ($ignoredId !== null) {
+            $query->where('id', '!=', $ignoredId);
+        }
+
+        return $query->orderBy('aqi_min')->get();
     }
 
     // Advisory that covers an AQI number

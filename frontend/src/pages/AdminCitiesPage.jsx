@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AdminLayout } from '../components/Layout.jsx';
+import { AppLayout } from '../components/Layout.jsx';
 import { RecordPopup, RecordsTable, RecordsToolbar } from '../components/Records.jsx';
 import { CITIES_PATH, createRecord, updateRecord } from '../api/admin.js';
 import { useAdminList } from '../logic/useAdminList.js';
@@ -85,7 +85,7 @@ function AdminCitiesPage() {
     };
 
     return (
-        <AdminLayout>
+        <AppLayout>
             <main className="min-h-[calc(100vh-56px)] md:min-h-screen pb-24 md:px-10 md:py-8 flex flex-col gap-4 md:gap-5">
                 <RecordsToolbar
                     title="Cities"
@@ -119,7 +119,7 @@ function AdminCitiesPage() {
                     onChanged={list.refresh}
                 />
             )}
-        </AdminLayout>
+        </AppLayout>
     );
 }
 

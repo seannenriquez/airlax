@@ -14,6 +14,13 @@ export async function getCity(cityId) {
     return response.data.data;
 }
 
+// Fetch new readings for one city, then return it like getCity
+export async function refreshCity(cityId) {
+    const response = await apiClient.post('/cities/' + cityId + '/refresh');
+
+    return response.data.data;
+}
+
 // Forecast for one city
 export async function getCityForecast(cityId) {
     const response = await apiClient.get('/cities/' + cityId + '/forecast');

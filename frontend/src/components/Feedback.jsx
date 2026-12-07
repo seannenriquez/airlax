@@ -1,10 +1,11 @@
-import { CheckIcon } from './Icons.jsx';
+import { CheckIcon, InfoLetterIcon } from './Icons.jsx';
 
 const SUCCESS_ICON_SIZE = 20;
 const HOURS_OF_BARS = 24;
 
 // Popup with a dark backdrop, closes when clicked outside
-export function Popup({ onClose, children, labelledBy }) {
+// fadeIn is off when it replaces another popup, so the backdrop doesn't flash
+export function Popup({ onClose, children, labelledBy, fadeIn = true }) {
     const closeOnBackdrop = (event) => {
         if (event.target === event.currentTarget) {
             onClose();
@@ -12,7 +13,7 @@ export function Popup({ onClose, children, labelledBy }) {
     };
 
     return (
-        <div className="popup-fade fixed inset-0 z-[2000] bg-overlay flex items-center justify-center p-4" onClick={closeOnBackdrop}>
+        <div className={`${fadeIn ? 'popup-fade ' : ''}fixed inset-0 z-[2000] bg-overlay flex items-center justify-center p-4`} onClick={closeOnBackdrop}>
             <div role="dialog" aria-modal="true" aria-labelledby={labelledBy} className="w-full max-w-[420px] max-h-full overflow-y-auto bg-background rounded-panel p-5 flex flex-col gap-3.5">
                 {children}
             </div>
@@ -55,12 +56,35 @@ export function EmptyState({ message }) {
     );
 }
 
-// Check icon in a thin circle
-export function SuccessMark() {
+// Icon in a thin circle
+function CircleMark({ children }) {
     return (
         <div className="w-10 h-10 rounded-full border-[1.5px] border-foreground flex items-center justify-center">
-            <CheckIcon size={SUCCESS_ICON_SIZE} />
+            {children}
         </div>
+    );
+}
+
+// Check icon in a thin circle
+export function SuccessMark() {
+    return <CircleMark><CheckIcon size={SUCCESS_ICON_SIZE} /></CircleMark>;
+}
+
+// Notice laid out like the success popup but with an "i"; children go under the text
+export function InfoPopup({ title, text, children, confirmLabel, cancelLabel, onConfirm, onClose, fadeIn = true }) {
+    return (
+        <Popup onClose={onClose} labelledBy="info-title" fadeIn={fadeIn}>
+            <div className="flex flex-col items-center gap-3 text-center">
+                <CircleMark><InfoLetterIcon size={SUCCESS_ICON_SIZE} /></CircleMark>
+                <h2 id="info-title" className="text-[17px] font-semibold break-words">{title}</h2>
+            </div>
+            {text && <p className="text-sm text-muted-foreground">{text}</p>}
+            {children}
+            <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={onClose} className="h-[38px] px-3.5 border border-border rounded-control text-sm font-medium">{cancelLabel}</button>
+                {confirmLabel && <button type="button" onClick={onConfirm} className="h-[38px] px-4 rounded-control bg-primary text-primary-foreground text-sm font-medium">{confirmLabel}</button>}
+            </div>
+        </Popup>
     );
 }
 
@@ -71,6 +95,22 @@ export function SuccessHeader({ titleId, message }) {
             <SuccessMark />
             <h2 id={titleId} className="text-[17px] font-semibold break-words">{message}</h2>
         </div>
+    );
+}
+
+// Rows that each open something, with a detail on the right
+export function LinkList({ rows }) {
+    return (
+        <ul className="border border-border rounded-control">
+            {rows.map((row) => (
+                <li key={row.key} className="border-b border-muted last:border-b-0">
+                    <button type="button" onClick={row.onClick} className="w-full flex justify-between gap-4 px-3 py-2.5 text-[13px] text-left hover:bg-muted-subtle">
+                        <span className="font-medium underline underline-offset-2 break-words">{row.label}</span>
+                        <span className="text-muted-foreground tabular-nums whitespace-nowrap">{row.detail}</span>
+                    </button>
+                </li>
+            ))}
+        </ul>
     );
 }
 

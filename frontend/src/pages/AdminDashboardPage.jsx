@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AdminLayout } from '../components/Layout.jsx';
+import { AppLayout } from '../components/Layout.jsx';
 import { SkeletonCountCards, StatusMessage } from '../components/Feedback.jsx';
 import { getAdminSummary } from '../api/admin.js';
 import { getErrorMessage } from '../logic/errors.js';
@@ -29,7 +29,7 @@ function AdminDashboardPage() {
     const cards = summaryResult?.summary ? buildCards(summaryResult.summary) : [];
 
     return (
-        <AdminLayout>
+        <AppLayout>
             <main className="px-4 py-5 md:px-10 md:py-8 flex flex-col gap-5">
                 <h1 className="sr-only md:not-sr-only text-[28px] font-semibold">Dashboard</h1>
                 {!summaryResult && <SkeletonCountCards label="Loading counts" cardCount={DASHBOARD_CARD_COUNT} />}
@@ -51,7 +51,7 @@ function AdminDashboardPage() {
                     </div>
                 )}
             </main>
-        </AdminLayout>
+        </AppLayout>
     );
 }
 

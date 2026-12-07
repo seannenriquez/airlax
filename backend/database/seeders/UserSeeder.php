@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
         $makati = City::where('name', 'Makati')->first();
 
         User::create([
-            'name' => 'Edgar Luna',
+            'name' => 'Admin',
             'email' => self::ADMIN_EMAIL,
             'password' => self::ADMIN_PASSWORD,
             'role' => User::ROLE_ADMIN,

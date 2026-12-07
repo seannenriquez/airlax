@@ -68,14 +68,6 @@ export function AlertIcon({ size }) {
     );
 }
 
-export function CityIcon({ size }) {
-    return (
-        <LineIcon size={size}>
-            <path d="M3 21h18M5 21V8l6-4v17M11 21V10h8v11M8 9v.01M8 13v.01M8 17v.01M15 14v.01M15 17v.01" />
-        </LineIcon>
-    );
-}
-
 export function UsersIcon({ size }) {
     return (
         <LineIcon size={size}>
@@ -106,6 +98,14 @@ export function InfoIcon({ size }) {
         <LineIcon size={size}>
             <circle cx="12" cy="12" r="9" />
             <path d="M12 11v5M12 8h.01" />
+        </LineIcon>
+    );
+}
+
+export function InfoLetterIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M12 11v7M12 6.5h.01" />
         </LineIcon>
     );
 }
@@ -196,6 +196,14 @@ export function ChevronRightIcon({ size }) {
     return (
         <LineIcon size={size}>
             <path d="M9 18l6-6-6-6" />
+        </LineIcon>
+    );
+}
+
+export function RefreshIcon({ size }) {
+    return (
+        <LineIcon size={size}>
+            <path d="M20 11a8 8 0 0 0-14.9-4M4 3v4h4M4 13a8 8 0 0 0 14.9 4M20 21v-4h-4" />
         </LineIcon>
     );
 }

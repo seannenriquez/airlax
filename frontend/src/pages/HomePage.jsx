@@ -6,7 +6,7 @@ import { SavePlaceButton } from '../components/Records.jsx';
 import { EmptyState, SkeletonBlock, SkeletonPanel, SkeletonStatistics, StatusMessage } from '../components/Feedback.jsx';
 import { MinusIcon, PlusIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
-import { getCities, getCity } from '../api/cities.js';
+import { getCities, getCity, refreshCity } from '../api/cities.js';
 import { getPlaceConditions } from '../api/places.js';
 import { getSavedTowns } from '../api/savedPlaces.js';
 import { pickStartingCity } from '../logic/cities.js';
@@ -93,6 +93,18 @@ function HomePage() {
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionKey]);
+
+    // Fetch new data for the shown place, keeping the old data if it fails
+    const refreshDetails = async () => {
+        const refreshedKey = selectionKey;
+        const details = searchedPlace ? await getPlaceConditions(searchedPlace, true) : await refreshCity(selectedCity.id);
+
+        setResult((current) => (current.selectionKey === refreshedKey ? { selectionKey: refreshedKey, details, errorMessage: '' } : current));
+
+        if (!searchedPlace) {
+            getCities().then((loadedCities) => setCities(loadedCities)).catch(() => {});
+        }
+    };
 
     const pickCity = (city) => setSearchParams({ city: String(city.id) });
     const pickPlace = (place) => setSearchParams(buildPlaceAddress(place));
@@ -185,7 +197,7 @@ function HomePage() {
                         <h1 className="sr-only md:not-sr-only text-[22px] font-semibold">Weather Air Advisory</h1>
                         {latestReading && (
                             <div className="md:mt-1">
-                                <DataSourceNote reading={latestReading} isStale={details.is_stale} />
+                                <DataSourceNote key={selectionKey} reading={latestReading} isStale={details.is_stale} onRefresh={refreshDetails} />
                             </div>
                         )}
                         {cities.length > 0 && (

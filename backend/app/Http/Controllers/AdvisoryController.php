@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Advisory;
 use App\Models\AdvisoryChange;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -129,6 +130,12 @@ class AdvisoryController extends Controller
     {
         $validatedData = $request->validate(self::ADVISORY_RULES, self::ADVISORY_MESSAGES);
 
+        $overlapping = Advisory::findOverlapping($validatedData['aqi_min'], $validatedData['aqi_max']);
+
+        if ($overlapping->isNotEmpty()) {
+            return $this->rangeAlreadyCovered($overlapping);
+        }
+
         DB::beginTransaction();
 
         try {
@@ -167,6 +174,12 @@ class AdvisoryController extends Controller
 
         if ($advisory === null) {
             return $this->advisoryNotFound();
+        }
+
+        $overlapping = Advisory::findOverlapping($validatedData['aqi_min'], $validatedData['aqi_max'], $advisory->id);
+
+        if ($overlapping->isNotEmpty()) {
+            return $this->rangeAlreadyCovered($overlapping);
         }
 
         $advisory->title = $validatedData['title'];
@@ -261,6 +274,16 @@ class AdvisoryController extends Controller
 
         if ($advisory === null) {
             return $this->advisoryNotFound();
+        }
+
+        $overlapping = Advisory::findOverlapping($advisory->aqi_min, $advisory->aqi_max, $advisory->id);
+
+        if ($overlapping->isNotEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This AQI range is already covered by ' . $overlapping->pluck('title')->map(fn ($title) => '"' . $title . '"')->join(', ', ' and ') . '. Change or delete it first.',
+                'data' => null,
+            ], 422);
         }
 
         DB::beginTransaction();
@@ -373,6 +396,18 @@ class AdvisoryController extends Controller
         }
 
         return $values;
+    }
+
+    // Only one advisory can show for an AQI, so point to the one already there
+    private function rangeAlreadyCovered(Collection $overlapping): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'This AQI range is already covered by ' . $overlapping->pluck('title')->map(fn ($title) => '"' . $title . '"')->join(', ', ' and ') . '.',
+            'data' => [
+                'overlapping_advisories' => $overlapping,
+            ],
+        ], 422);
     }
 
     // Missing advisory response
