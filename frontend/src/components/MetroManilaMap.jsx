@@ -38,8 +38,10 @@ function getMarkerDescription(city, layer) {
     return city.name + ', AQI ' + label;
 }
 
-function MetroManilaMap({ cities, selectedCityId, layer, zoom, onPickCity, onZoomChange }) {
+function MetroManilaMap({ cities, selectedCityId, searchedPlace, layer, zoom, onPickCity, onZoomChange }) {
     const containerRef = useRef(null);
+    const searchedLatitude = searchedPlace ? searchedPlace.latitude : null;
+    const searchedLongitude = searchedPlace ? searchedPlace.longitude : null;
     const mapRef = useRef(null);
     const markerLayerRef = useRef(null);
 
@@ -103,16 +105,36 @@ function MetroManilaMap({ cities, selectedCityId, layer, zoom, onPickCity, onZoo
 
             marker.addTo(markerLayer);
         }
-    }, [cities, selectedCityId, layer, onPickCity]);
 
-    // Move to the chosen city
-    useEffect(function moveToCity() {
+        if (searchedPlace) {
+            const searchedIcon = L.divIcon({
+                className: 'city-marker city-marker-selected',
+                html: getMarkerLabel(searchedPlace, layer),
+                iconSize: [SELECTED_MARKER_SIZE, SELECTED_MARKER_SIZE],
+            });
+
+            L.marker([searchedPlace.latitude, searchedPlace.longitude], {
+                icon: searchedIcon,
+                title: getMarkerDescription(searchedPlace, layer),
+                alt: getMarkerDescription(searchedPlace, layer),
+                zIndexOffset: SELECTED_MARKER_LAYER,
+            }).addTo(markerLayer);
+        }
+    }, [cities, selectedCityId, searchedPlace, layer, onPickCity]);
+
+    // Move to the chosen city or searched place
+    useEffect(function moveToSelection() {
+        if (searchedLatitude !== null) {
+            mapRef.current.panTo([searchedLatitude, searchedLongitude]);
+            return;
+        }
+
         for (const city of cities) {
             if (city.id === selectedCityId) {
                 mapRef.current.panTo([city.latitude, city.longitude]);
             }
         }
-    }, [cities, selectedCityId]);
+    }, [cities, selectedCityId, searchedLatitude, searchedLongitude]);
 
     // Follow the zoom buttons
     useEffect(function followZoom() {
@@ -126,7 +148,7 @@ function MetroManilaMap({ cities, selectedCityId, layer, zoom, onPickCity, onZoo
             ref={containerRef}
             className="absolute inset-0"
             role="region"
-            aria-label="Map of Metro Manila with a reading for each city"
+            aria-label="Map of the Philippines with a reading for each city"
         />
     );
 }

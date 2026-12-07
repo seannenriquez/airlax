@@ -22,7 +22,7 @@ function HourlyForecast({ hours }) {
     let selectedIndex = 0;
 
     for (const [index, hour] of hours.entries()) {
-        if (hour.id === selectedHourId) {
+        if (hour.forecast_for === selectedHourId) {
             selectedIndex = index;
         }
     }
@@ -38,10 +38,10 @@ function HourlyForecast({ hours }) {
 
                     return (
                         <button
-                            key={hour.id}
+                            key={hour.forecast_for}
                             type="button"
                             onClick={function chooseHour() {
-                                setSelectedHourId(hour.id);
+                                setSelectedHourId(hour.forecast_for);
                             }}
                             aria-pressed={isSelected}
                             aria-label={hourLabel(hour, index) + ', ' + WEATHER_LABELS[hour.weather] + ', ' + Math.round(hour.temperature) + ' degrees, AQI ' + hour.aqi}

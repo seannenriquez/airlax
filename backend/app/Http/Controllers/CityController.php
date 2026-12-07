@@ -5,9 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Advisory;
 use App\Models\City;
 use App\Models\Forecast;
-use App\Support\AqiScale;
+use App\Support\ForecastDays;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Collection;
 
 class CityController extends Controller
 {
@@ -18,8 +17,6 @@ class CityController extends Controller
     private const HOUR_STEP = 2;
 
     private const DAYS_OF_FORECAST = 4;
-
-    private const MIDDAY_HOUR = 12;
 
     private const STALE_AFTER_HOURS = 3;
 
@@ -72,7 +69,7 @@ class CityController extends Controller
                     'recorded_at',
                 ]);
 
-            $advisory = $this->findAdvisoryFor($city->latestReading->aqi);
+            $advisory = Advisory::findForAqi($city->latestReading->aqi);
         }
 
         return response()->json([
@@ -131,7 +128,7 @@ class CityController extends Controller
             'data' => [
                 'city' => $city,
                 'hours' => $hourlyForecasts,
-                'days' => $this->summariseDays($forecastsForDays),
+                'days' => ForecastDays::summarise($forecastsForDays),
                 'is_stale' => $this->isStale($city),
             ],
         ], 200);
@@ -145,75 +142,5 @@ class CityController extends Controller
         }
 
         return $city->latestReading->recorded_at->lessThan(now()->subHours(self::STALE_AFTER_HOURS));
-    }
-
-    // Advisory that covers an AQI number
-    private function findAdvisoryFor(int $aqi): ?Advisory
-    {
-        return Advisory::where('aqi_min', '<=', $aqi)
-            ->where('aqi_max', '>=', $aqi)
-            ->orderBy('aqi_min')
-            ->first();
-    }
-
-    // One summary row per day
-    private function summariseDays(Collection $forecasts): array
-    {
-        $forecastsByDay = [];
-
-        foreach ($forecasts as $forecast) {
-            $dayKey = $forecast->forecast_for->toDateString();
-            $forecastsByDay[$dayKey][] = $forecast;
-        }
-
-        $days = [];
-
-        foreach ($forecastsByDay as $dayKey => $forecastsForDay) {
-            $highTemperature = null;
-            $lowTemperature = null;
-            $highestRainChance = 0;
-            $highestWindSpeed = 0;
-            $highestAqi = 0;
-            $middayWeather = $forecastsForDay[0]->weather;
-
-            foreach ($forecastsForDay as $forecast) {
-                if ($highTemperature === null || $forecast->temperature > $highTemperature) {
-                    $highTemperature = $forecast->temperature;
-                }
-
-                if ($lowTemperature === null || $forecast->temperature < $lowTemperature) {
-                    $lowTemperature = $forecast->temperature;
-                }
-
-                if ($forecast->rain_chance > $highestRainChance) {
-                    $highestRainChance = $forecast->rain_chance;
-                }
-
-                if ($forecast->wind_speed > $highestWindSpeed) {
-                    $highestWindSpeed = $forecast->wind_speed;
-                }
-
-                if ($forecast->aqi > $highestAqi) {
-                    $highestAqi = $forecast->aqi;
-                }
-
-                if ($forecast->forecast_for->hour === self::MIDDAY_HOUR) {
-                    $middayWeather = $forecast->weather;
-                }
-            }
-
-            $days[] = [
-                'date' => $dayKey,
-                'weather' => $middayWeather,
-                'high' => $highTemperature,
-                'low' => $lowTemperature,
-                'rain_chance' => $highestRainChance,
-                'wind_speed' => $highestWindSpeed,
-                'aqi' => $highestAqi,
-                'category' => AqiScale::levelName($highestAqi),
-            ];
-        }
-
-        return $days;
     }
 }

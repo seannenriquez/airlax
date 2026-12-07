@@ -21,7 +21,7 @@ function SmallStat({ label, value, unit }) {
     );
 }
 
-function StatisticsCard({ cityId, reading, recentReadings, layer }) {
+function StatisticsCard({ forecastPath, reading, recentReadings, layer }) {
     const isTemperature = layer === 'temperature';
 
     let bigNumberText = String(reading.aqi);
@@ -50,7 +50,7 @@ function StatisticsCard({ cityId, reading, recentReadings, layer }) {
         <section className="border border-border rounded-panel p-[18px] flex flex-col gap-3.5">
             <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-base font-medium">Main Statistics</h2>
-                <Link to={'/forecast?city=' + cityId} className="text-[13px]">Forecast →</Link>
+                <Link to={forecastPath} className="text-[13px]">Forecast →</Link>
             </div>
 
             <div className="flex items-end gap-3.5">

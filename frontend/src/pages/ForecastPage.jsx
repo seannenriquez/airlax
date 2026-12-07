@@ -10,6 +10,8 @@ import HourlyForecast from '../components/HourlyForecast.jsx';
 import { WeatherIcon } from '../components/Icons.jsx';
 import CurrentUserContext from '../logic/currentUserContext.js';
 import { getCities, getCityForecast } from '../api/cities.js';
+import { getPlaceForecast } from '../api/places.js';
+import { buildPlaceAddress, readPlaceFromAddress } from '../logic/places.js';
 import { pickStartingCity } from '../logic/cities.js';
 import { getErrorMessage } from '../logic/errors.js';
 import { findAqiLevel } from '../logic/aqi.js';
@@ -28,7 +30,7 @@ function ForecastPage() {
     const [citiesError, setCitiesError] = useState('');
 
     const [forecastResult, setForecastResult] = useState({
-        cityId: null,
+        selectionKey: null,
         forecast: null,
         errorMessage: '',
     });
@@ -42,6 +44,14 @@ function ForecastPage() {
     const requestedCityId = Number(searchParams.get('city'));
     const selectedCity = pickStartingCity(cities, requestedCityId, homeCityId);
     const selectedCityId = selectedCity === null ? null : selectedCity.id;
+    const searchedPlace = readPlaceFromAddress(searchParams);
+    let shownPlace = selectedCity;
+    let selectionKey = selectedCityId === null ? null : 'city:' + selectedCityId;
+
+    if (searchedPlace !== null) {
+        shownPlace = searchedPlace;
+        selectionKey = 'place:' + searchedPlace.latitude + ',' + searchedPlace.longitude;
+    }
 
     // Load cities
     useEffect(function loadCities() {
@@ -57,19 +67,26 @@ function ForecastPage() {
             });
     }, []);
 
-    // Load the forecast for the chosen city
+    // Load the forecast for the chosen city or searched place
     useEffect(function loadForecast() {
-        if (selectedCityId === null) {
+        if (selectionKey === null) {
             return;
         }
 
         let isStillSelected = true;
+        let request;
 
-        getCityForecast(selectedCityId)
+        if (searchedPlace !== null) {
+            request = getPlaceForecast(searchedPlace);
+        } else {
+            request = getCityForecast(selectedCityId);
+        }
+
+        request
             .then(function saveForecast(loadedForecast) {
                 if (isStillSelected) {
                     setForecastResult({
-                        cityId: selectedCityId,
+                        selectionKey: selectionKey,
                         forecast: loadedForecast,
                         errorMessage: '',
                     });
@@ -78,7 +95,7 @@ function ForecastPage() {
             .catch(function showError(error) {
                 if (isStillSelected) {
                     setForecastResult({
-                        cityId: selectedCityId,
+                        selectionKey: selectionKey,
                         forecast: null,
                         errorMessage: getErrorMessage(error),
                     });
@@ -88,14 +105,19 @@ function ForecastPage() {
         return function forgetOldRequest() {
             isStillSelected = false;
         };
-    }, [selectedCityId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectionKey]);
 
     function pickCity(city) {
         setSearchParams({ city: String(city.id) });
     }
 
-    const isResultForSelected = selectedCityId !== null && forecastResult.cityId === selectedCityId;
-    const isLoadingForecast = selectedCityId !== null && !isResultForSelected;
+    function pickPlace(place) {
+        setSearchParams(buildPlaceAddress(place));
+    }
+
+    const isResultForSelected = selectionKey !== null && forecastResult.selectionKey === selectionKey;
+    const isLoadingForecast = selectionKey !== null && !isResultForSelected;
     const hasForecastForSelected = isResultForSelected && forecastResult.forecast !== null;
     const forecast = forecastResult.forecast;
     let forecastError = '';
@@ -106,8 +128,8 @@ function ForecastPage() {
         forecastError = forecastResult.errorMessage;
     }
 
-    if (selectedCity !== null) {
-        pageTitle = 'Forecast for ' + selectedCity.name;
+    if (shownPlace !== null) {
+        pageTitle = 'Forecast for ' + shownPlace.name;
     }
 
     if (hasForecastForSelected) {
@@ -128,8 +150,8 @@ function ForecastPage() {
                     </div>
                     {cities.length > 0 ? (
                         <div className="flex items-start gap-2 w-full md:w-auto md:flex-[0_1_460px] md:justify-end">
-                            <CitySearch cities={cities} onPickCity={pickCity} />
-                            <SavePlaceButton city={selectedCity} />
+                            <CitySearch cities={cities} onPickCity={pickCity} onPickPlace={pickPlace} />
+                            {searchedPlace === null ? <SavePlaceButton city={selectedCity} /> : null}
                         </div>
                     ) : null}
                 </div>
@@ -147,7 +169,7 @@ function ForecastPage() {
 
                 {isLoadingForecast ? (
                     <>
-                        <SkeletonCards label={'Loading the forecast for ' + selectedCity.name} />
+                        <SkeletonCards label={'Loading the forecast for ' + shownPlace.name} />
                         <SkeletonTable label="Loading the next 4 days" rowCount={4} />
                     </>
                 ) : null}
@@ -158,7 +180,7 @@ function ForecastPage() {
                         <section className="border border-border rounded-panel p-4 md:p-5">
                             <h2 className="text-base font-medium">Next 24 hours</h2>
                             {forecast.hours.length === 0 ? (
-                                <p className="mt-3 text-sm text-muted-foreground">No hourly forecast yet for {selectedCity.name}.</p>
+                                <p className="mt-3 text-sm text-muted-foreground">No hourly forecast yet for {shownPlace.name}.</p>
                             ) : (
                                 <HourlyForecast key={selectedCity.id} hours={forecast.hours} />
                             )}
@@ -167,7 +189,7 @@ function ForecastPage() {
                         <section className="border border-border rounded-panel overflow-x-auto">
                             <h2 className="px-5 pt-[18px] pb-1.5 text-base font-medium">Next 4 days</h2>
                             {forecast.days.length === 0 ? (
-                                <p className="px-5 pb-5 text-sm text-muted-foreground">No daily forecast yet for {selectedCity.name}.</p>
+                                <p className="px-5 pb-5 text-sm text-muted-foreground">No daily forecast yet for {shownPlace.name}.</p>
                             ) : (
                                 <table className="data-table w-full min-w-[720px] border-collapse">
                                     <thead>

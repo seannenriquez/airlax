@@ -42,4 +42,13 @@ class Advisory extends Model
     {
         return $this->hasMany(AdvisoryChange::class);
     }
+
+    // Advisory that covers an AQI number
+    public static function findForAqi(int $aqi): ?Advisory
+    {
+        return self::where('aqi_min', '<=', $aqi)
+            ->where('aqi_max', '>=', $aqi)
+            ->orderBy('aqi_min')
+            ->first();
+    }
 }

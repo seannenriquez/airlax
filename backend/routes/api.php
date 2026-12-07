@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminCityController;
 use App\Http\Controllers\AdvisoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CityController;
+use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\SavedPlaceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,19 @@ Route::get('/cities/{id}', [CityController::class, 'getCity'])
 Route::get('/cities/{id}/forecast', [CityController::class, 'getCityForecast'])
     ->where('id', '[0-9]+')
     ->name('cities.forecast');
+
+// Any place in the Philippines
+Route::get('/places/search', [PlaceController::class, 'searchPlaces'])
+    ->middleware('throttle:place-search')
+    ->name('places.search');
+
+Route::get('/places/conditions', [PlaceController::class, 'getPlaceConditions'])
+    ->middleware('throttle:place-search')
+    ->name('places.conditions');
+
+Route::get('/places/forecast', [PlaceController::class, 'getPlaceForecast'])
+    ->middleware('throttle:place-search')
+    ->name('places.forecast');
 
 // Accounts
 Route::post('/register', [AuthController::class, 'register'])

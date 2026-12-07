@@ -14,6 +14,10 @@ class OpenMeteoService
 
     private const PAST_DAYS = 1;
 
+    private const SEARCH_RESULT_COUNT = 8;
+
+    private const COUNTRY_CODE = 'PH';
+
     private const AIR_QUALITY_NOW = [
         'us_aqi',
         'us_aqi_pm2_5',
@@ -68,6 +72,35 @@ class OpenMeteoService
             'hourly' => implode(',', self::WEATHER_HOURLY),
             'past_days' => self::PAST_DAYS,
         ]);
+    }
+
+    // Places in the Philippines that match a name
+    public function searchPlaces(string $name): array
+    {
+        $response = Http::timeout(config('services.open_meteo.timeout_seconds'))->get(config('services.open_meteo.search_url'), [
+            'name' => $name,
+            'count' => self::SEARCH_RESULT_COUNT,
+            'language' => 'en',
+            'countryCode' => self::COUNTRY_CODE,
+        ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Open-Meteo search answered with status ' . $response->status() . ': ' . $response->body());
+        }
+
+        $places = [];
+
+        foreach ($response->json('results') ?? [] as $result) {
+            $places[] = [
+                'name' => $result['name'],
+                'province' => $result['admin2'] ?? null,
+                'region' => $result['admin1'] ?? null,
+                'latitude' => $result['latitude'],
+                'longitude' => $result['longitude'],
+            ];
+        }
+
+        return $places;
     }
 
     // Send one request to Open-Meteo, returns one result per city
